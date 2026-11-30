@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from projects import views
+from projects import ai_jobs, views
 from projects.models import CONSENT_VERSION, AuditEvent, Project, StoryChange, Transcript, UserStory
 from projects.retention import delete_project
 from projects.stories import GeneratedStories, StoryDraft
@@ -58,7 +58,7 @@ def fake_stories(monkeypatch):
     draft = StoryDraft(
         role="customer", goal="order a cake", reason="it saves time", acceptance_criteria=["It works"], priority="must"
     )
-    monkeypatch.setattr(views, "generate_stories", lambda *a, **k: GeneratedStories(stories=[draft], provider="groq"))
+    monkeypatch.setattr(ai_jobs, "generate_stories", lambda *a, **k: GeneratedStories(stories=[draft], provider="groq"))
 
 
 # --- What gets recorded -----------------------------------------------------------

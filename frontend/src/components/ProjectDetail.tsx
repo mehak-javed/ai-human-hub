@@ -51,6 +51,12 @@ export function ProjectDetail({ id }: { id: string }) {
           </>
         )}
       </dl>
+      {project.waiting_for_ai.length > 0 && (
+        <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+          ⏳ Our AI hit its free limit, so we saved this for later: {project.waiting_for_ai.join(", ").toLowerCase()}. It
+          will finish automatically; check back here in a while.
+        </p>
+      )}
       {project.progress && <ProgressBar progress={project.progress} />}
       <Transcripts project={project} onProjectChange={setUpdated} />
       <ProjectActions project={project} />

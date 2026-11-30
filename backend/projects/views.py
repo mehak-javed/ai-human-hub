@@ -11,13 +11,13 @@ from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from . import ai_jobs
+from .ai_queue import BUSY_MESSAGE, enqueue
+from .audit import Action, Actor, plural, provider_name, record
 from .delivery import requirements_markdown
 from .masking import mask_personal_data
-from .audit import Action, Actor, plural, provider_name, record
-from .data_model import DataModelGenerationError, generate_data_model
-from .models import CONSENT_VERSION, DataModel, DeletionRecord, FollowUpQuestion, Project, UserStory
+from .models import CONSENT_VERSION, AIJob, DataModel, DeletionRecord, FollowUpQuestion, Project, UserStory
 from .progress import refresh_if_stale
-from .questions import QuestionGenerationError, generate_questions
 from .retention import delete_project
 from .serializers import (
     AnswerSerializer,
@@ -30,7 +30,6 @@ from .serializers import (
     TranscriptSerializer,
     UserStorySerializer,
 )
-from .stories import NOT_SURE, StoryGenerationError, generate_stories
 from .transcription import Transcription, TranscriptionError, transcribe
 
 ALLOWED_AUDIO_TYPES = {"audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/x-wav"}
@@ -45,7 +44,15 @@ THROTTLED_ACTIONS = {
     "data_model": "stories",
 }
 
-AI_BUSY = "Our AI is busy right now. Please try again in a few minutes."
+
+
+def queued(project, kind: str, masked_note: str = "") -> Response:
+    """N3: every AI provider is busy, so save the request and finish it later.
+
+    202 Accepted: nothing changed yet, but the request will be done.
+    """
+    enqueue(project, kind, masked_note)
+    return Response({"queued": True, "detail": BUSY_MESSAGE}, status=status.HTTP_202_ACCEPTED)
 
 
 def interview_ended() -> Response:
@@ -60,17 +67,6 @@ def not_in_review() -> Response:
         {"detail": "Your stories can only be changed while they are waiting for your review."},
         status=status.HTTP_409_CONFLICT,
     )
-
-
-def story_for_ai(story: UserStory) -> dict:
-    """A story as the AI sees it: client edits may contain personal data (AI2)."""
-    return {
-        "role": mask_personal_data(story.role),
-        "goal": mask_personal_data(story.goal),
-        "reason": mask_personal_data(story.reason),
-        "acceptance_criteria": [mask_personal_data(c) for c in story.acceptance_criteria],
-        "priority": story.priority,
-    }
 
 
 class RecordingRejected(Exception):
@@ -252,38 +248,16 @@ class ProjectViewSet(
                 status=status.HTTP_409_CONFLICT,
             )
 
-        # AI2: only the masked text is ever sent to an AI model.
-        masked_transcripts = list(project.transcripts.values_list("masked_text", flat=True))
-        if not masked_transcripts:
+        if not project.transcripts.exists():
             return Response(
                 {"detail": "Record your explanation first, then we can check for missing details."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         try:
-            result = generate_questions(masked_transcripts)
-        except QuestionGenerationError:
-            return Response(
-                {"detail": "Our AI is busy right now. Please try again in a few minutes."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        FollowUpQuestion.objects.bulk_create(
-            FollowUpQuestion(
-                project=project,
-                position=position,
-                provider=result.provider,
-                topic=draft.topic,
-                question=draft.question,
-            )
-            for position, draft in enumerate(result.questions)
-        )
-        record(
-            project,
-            Action.QUESTIONS_ASKED,
-            Actor.AI,
-            f"{provider_name(result.provider)} asked {plural(len(result.questions), 'question')}",
-        )
+            ai_jobs.ask_questions(project)
+        except ai_jobs.AIBusy:
+            return queued(project, AIJob.Kind.QUESTIONS)
         return Response(
             FollowUpQuestionSerializer(project.questions.all(), many=True).data,
             status=status.HTTP_201_CREATED,
@@ -342,38 +316,7 @@ class ProjectViewSet(
             return Response(UserStorySerializer(project.stories.all(), many=True).data)
         return self.write_stories(project)
 
-    def interview_for_ai(self, project):
-        """The masked transcripts and follow-up answers (AI2)."""
-        masked_transcripts = list(project.transcripts.values_list("masked_text", flat=True))
-        answers = [
-            (q.question, NOT_SURE if q.status == FollowUpQuestion.Status.NOT_SURE else q.masked_answer)
-            for q in project.questions.exclude(status=FollowUpQuestion.Status.OPEN)
-        ]
-        return masked_transcripts, answers
-
-    def replace_stories(self, project, result, rewritten=False):
-        # In one transaction: the client sees either the old set or the new
-        # one, never a mix or an empty list.
-        with transaction.atomic():
-            project.stories.all().delete()
-            UserStory.objects.bulk_create(
-                UserStory(
-                    project=project,
-                    position=position,
-                    provider=result.provider,
-                    **story.model_dump(),
-                )
-                for position, story in enumerate(result.stories)
-            )
-            project.status = Project.Status.AWAITING_CLIENT
-            project.save(update_fields=["status", "updated_at"])
-        record(
-            project,
-            Action.STORIES_REWRITTEN if rewritten else Action.STORIES_WRITTEN,
-            Actor.AI,
-            f"{provider_name(result.provider)} wrote {plural(len(result.stories), 'story')}"
-            + (", following the client's note" if rewritten else ""),
-        )
+    def stories_written(self, project):
         return Response(
             UserStorySerializer(project.stories.all(), many=True).data,
             status=status.HTTP_201_CREATED,
@@ -382,19 +325,17 @@ class ProjectViewSet(
     def write_stories(self, project):
         if project.status != Project.Status.INTERVIEWING:
             return interview_ended()
-
-        masked_transcripts, answers = self.interview_for_ai(project)
-        if not masked_transcripts:
+        if not project.transcripts.exists():
             return Response(
                 {"detail": "Record your explanation first, then we can write your stories."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         try:
-            result = generate_stories(masked_transcripts, answers)
-        except StoryGenerationError:
-            return Response({"detail": AI_BUSY}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return self.replace_stories(project, result)
+            ai_jobs.write_stories(project)
+        except ai_jobs.AIBusy:
+            return queued(project, AIJob.Kind.STORIES)
+        return self.stories_written(project)
 
     @action(detail=True, methods=["post"], url_path="stories/revise")
     def revise_stories(self, request, pk=None):
@@ -405,17 +346,12 @@ class ProjectViewSet(
 
         serializer = ChangeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        masked_transcripts, answers = self.interview_for_ai(project)
+        masked_note = mask_personal_data(serializer.validated_data["note"])
         try:
-            result = generate_stories(
-                masked_transcripts,
-                answers,
-                current_stories=[story_for_ai(story) for story in project.stories.all()],
-                change_request=mask_personal_data(serializer.validated_data["note"]),
-            )
-        except StoryGenerationError:
-            return Response({"detail": AI_BUSY}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return self.replace_stories(project, result, rewritten=True)
+            ai_jobs.write_stories(project, masked_note)
+        except ai_jobs.AIBusy:
+            return queued(project, AIJob.Kind.REVISE_STORIES, masked_note)
+        return self.stories_written(project)
 
     @action(detail=True, methods=["post"], url_path="stories/add")
     def add_story(self, request, pk=None):
@@ -471,36 +407,11 @@ class ProjectViewSet(
         serializer = DataModelRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         note = serializer.validated_data.get("note", "").strip()
-        masked_transcripts, answers = self.interview_for_ai(project)
+        masked_note = mask_personal_data(note) if note else ""
         try:
-            result = generate_data_model(
-                masked_transcripts,
-                answers,
-                [story_for_ai(story) for story in project.stories.all()],
-                # Rewrite from the current summary only when asked for a change.
-                current_model=current.for_ai() if current and note else None,
-                change_request=mask_personal_data(note) if note else None,
-            )
-        except DataModelGenerationError:
-            return Response({"detail": AI_BUSY}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-
-        data = result.model.model_dump()
-        saved, _ = DataModel.objects.update_or_create(
-            project=project,
-            defaults={
-                "entities": data["entities"],
-                "relationships": data["relationships"],
-                "provider": result.provider,
-                "confirmed_at": None,
-            },
-        )
-        record(
-            project,
-            Action.DATA_MODEL_REWRITTEN if note and current else Action.DATA_MODEL_WRITTEN,
-            Actor.AI,
-            f"{provider_name(result.provider)} listed {plural(len(data['entities']), 'entity')}"
-            + (", following the client's note" if note and current else ""),
-        )
+            saved = ai_jobs.write_data_model(project, masked_note)
+        except ai_jobs.AIBusy:
+            return queued(project, AIJob.Kind.DATA_MODEL, masked_note)
         return Response({"data_model": DataModelSerializer(saved).data}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])

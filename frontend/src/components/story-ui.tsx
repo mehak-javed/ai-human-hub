@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import {
   ApiError,
   type Progress,
+  QueuedForLater,
   type StoryInput,
   STORY_PRIORITIES,
   type StoryPriority,
@@ -35,6 +36,7 @@ export function withArticle(role: string): string {
 }
 
 export function errorMessage(error: unknown): string {
+  if (error instanceof QueuedForLater) return `${QUEUED_MARK}${error.message}`;
   if (error instanceof ApiError) {
     const body = error.body as Record<string, unknown> | null;
     if (typeof body?.detail === "string") return body.detail;
@@ -71,8 +73,18 @@ export function useAction() {
   return { busy, error, run };
 }
 
+// Marks a message that isn't an error: the request was saved for later (N3).
+const QUEUED_MARK = "\u23f3 ";
+
 export function ErrorText({ error }: { error: string | null }) {
   if (!error) return null;
+  if (error.startsWith(QUEUED_MARK)) {
+    return (
+      <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+        {error}
+      </p>
+    );
+  }
   return (
     <p role="alert" className="text-sm text-red-600">
       {error}

@@ -3,6 +3,7 @@ from rest_framework.routers import SimpleRouter
 
 from .admin_api import AdminProjectViewSet, audit_view, dashboard_view
 from .views import ProjectViewSet
+from .queue_endpoint import ai_queue_view
 from .webhooks import github_webhook
 
 router = SimpleRouter()
@@ -14,5 +15,6 @@ urlpatterns = [
     path("admin/dashboard/", dashboard_view, name="admin-dashboard"),
     path("admin/audit/", audit_view, name="admin-audit"),
     path("github/webhook/", github_webhook, name="github-webhook"),
+    path("internal/ai-queue/", ai_queue_view, name="ai-queue"),
     *router.urls,
 ]

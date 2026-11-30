@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from .data_model import FIELD_TYPES, describe_relationship
-from .models import DataModel, FollowUpQuestion, Project, Transcript, UserStory
+from .models import AIJob, DataModel, FollowUpQuestion, Project, Transcript, UserStory
 from .progress import progress
 
 
@@ -11,6 +11,8 @@ class ProjectSerializer(serializers.ModelSerializer):
     consent = serializers.BooleanField(write_only=True)
     # C10: features done versus total, once the project is on GitHub.
     progress = serializers.SerializerMethodField()
+    # N3: requests saved while the AI was busy, e.g. ["Writing your stories"].
+    waiting_for_ai = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
@@ -24,6 +26,7 @@ class ProjectSerializer(serializers.ModelSerializer):
             "consent_version",
             "approved_at",
             "progress",
+            "waiting_for_ai",
             "created_at",
         ]
         # The client can never set these, even by sending them in the request.
@@ -31,6 +34,9 @@ class ProjectSerializer(serializers.ModelSerializer):
 
     def get_progress(self, project) -> dict | None:
         return progress(project)
+
+    def get_waiting_for_ai(self, project) -> list[str]:
+        return [job.get_kind_display() for job in project.ai_jobs.filter(status=AIJob.Status.QUEUED)]
 
     def validate_consent(self, value: bool) -> bool:
         if value is not True:

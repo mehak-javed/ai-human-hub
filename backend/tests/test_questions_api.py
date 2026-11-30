@@ -12,8 +12,8 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 
-from projects import views
-from projects.models import CONSENT_VERSION, FollowUpQuestion, Project, Transcript
+from projects import ai_jobs, views
+from projects.models import CONSENT_VERSION, AIJob, FollowUpQuestion, Project, Transcript
 from projects.questions import GeneratedQuestions, QuestionDraft, QuestionGenerationError
 from projects.transcription import Transcription
 
@@ -60,7 +60,7 @@ def fake_generate(monkeypatch):
         calls.append(masked_transcripts)
         return GeneratedQuestions(questions=DRAFTS, provider="workers_ai")
 
-    monkeypatch.setattr(views, "generate_questions", fake)
+    monkeypatch.setattr(ai_jobs, "generate_questions", fake)
     return calls
 
 
@@ -172,16 +172,18 @@ def test_needs_a_recording_first(alice, fake_generate):
 
 
 @pytest.mark.django_db
-def test_ai_outage_returns_503_and_saves_nothing(alice, project, monkeypatch):
+def test_ai_outage_saves_the_request_for_later(alice, project, monkeypatch):
     def failing(masked_transcripts):
         raise QuestionGenerationError("All AI providers failed.")
 
-    monkeypatch.setattr(views, "generate_questions", failing)
+    monkeypatch.setattr(ai_jobs, "generate_questions", failing)
 
     response = ask_questions(alice, project)
 
-    assert response.status_code == 503
+    assert response.status_code == 202
+    assert response.json()["detail"].startswith("Busy today")
     assert not FollowUpQuestion.objects.exists()
+    assert AIJob.objects.get().kind == "questions"
 
 
 @pytest.mark.django_db
