@@ -44,3 +44,5 @@ services:
         sync: false
       - key: GITHUB_WEBHOOK_SECRET
         sync: false
+      - key: AI_QUEUE_TOKEN
+        sync: false

@@ -347,6 +347,8 @@ class AuditEvent(models.Model):
         SENT_TO_GITHUB = "sent_to_github", "Sent to GitHub"
         SEND_FAILED = "send_failed", "Sending to GitHub failed"
         PROGRESS_UPDATED = "progress_updated", "Progress updated from GitHub"
+        AI_QUEUED = "ai_queued", "Saved for later: AI busy"
+        AI_QUEUE_GAVE_UP = "ai_queue_gave_up", "Gave up waiting for the AI"
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="audit_events")
     actor = models.CharField(max_length=8, choices=Actor.choices)
@@ -365,3 +367,47 @@ class AuditEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_action_display()} ({self.project_id})"
+
+
+class AIJob(models.Model):
+    """An AI request saved for later because every provider was busy (N3).
+
+    Holds only the kind of job and, for a rewrite, the client's note already
+    masked (AI2). The queue processor runs it again until it works.
+    """
+
+    class Kind(models.TextChoices):
+        QUESTIONS = "questions", "Writing follow-up questions"
+        STORIES = "stories", "Writing your stories"
+        REVISE_STORIES = "revise_stories", "Rewriting your stories"
+        DATA_MODEL = "data_model", "Summarising your data"
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Waiting"
+        DONE = "done", "Done"
+        # The project moved on (e.g. the client approved), so it isn't needed.
+        CANCELLED = "cancelled", "No longer needed"
+        FAILED = "failed", "Gave up"
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="ai_jobs")
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    masked_note = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_tried_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            # At most one waiting job of each kind per project.
+            models.UniqueConstraint(
+                fields=["project", "kind"],
+                condition=models.Q(status="queued"),
+                name="one_queued_ai_job_per_kind",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} ({self.get_status_display()})"

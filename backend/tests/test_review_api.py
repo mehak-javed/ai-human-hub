@@ -10,8 +10,8 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 
-from projects import views
-from projects.models import CONSENT_VERSION, Project, Transcript, UserStory
+from projects import ai_jobs, views
+from projects.models import CONSENT_VERSION, AIJob, Project, Transcript, UserStory
 from projects.stories import GeneratedStories, StoryDraft, StoryGenerationError
 
 User = get_user_model()
@@ -65,7 +65,7 @@ def fake_generate(monkeypatch):
         calls.append({"current_stories": current_stories, "change_request": change_request})
         return GeneratedStories(stories=REWRITTEN, provider="groq")
 
-    monkeypatch.setattr(views, "generate_stories", fake)
+    monkeypatch.setattr(ai_jobs, "generate_stories", fake)
     return calls
 
 
@@ -234,16 +234,18 @@ def test_rewrite_needs_a_sensible_note(alice, project, fake_generate, note):
 
 
 @pytest.mark.django_db
-def test_ai_outage_during_rewrite_keeps_the_stories(alice, project, monkeypatch):
+def test_ai_outage_during_rewrite_keeps_the_stories_and_the_note(alice, project, monkeypatch):
     def failing(*args, **kwargs):
         raise StoryGenerationError("All AI providers failed.")
 
-    monkeypatch.setattr(views, "generate_stories", failing)
+    monkeypatch.setattr(ai_jobs, "generate_stories", failing)
 
     response = revise(alice, project)
 
-    assert response.status_code == 503
+    assert response.status_code == 202
     assert project.stories.count() == 2
+    job = AIJob.objects.get()
+    assert job.kind == "revise_stories" and job.masked_note
 
 
 @pytest.mark.django_db

@@ -1,0 +1,31 @@
+name: AI queue
+
+# N3: every 15 minutes, ask the API to finish requests that were saved while
+# every AI provider was busy. Does nothing until the AI_QUEUE_TOKEN repository
+# secret is set (Settings -> Secrets and variables -> Actions); the same value
+# must be set as AI_QUEUE_TOKEN on Render.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Finish waiting AI requests
+        env:
+          TOKEN: ${{ secrets.AI_QUEUE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "AI_QUEUE_TOKEN isn't set, so nothing was processed."
+            exit 0
+          fi
+          # The free API host may be asleep; the first request wakes it (up to a minute).
+          curl --silent --show-error --fail --max-time 170 \
+            -X POST -H "Authorization: Bearer $TOKEN" \
+            https://ai-human-hub-api.onrender.com/api/internal/ai-queue/

@@ -11,11 +11,11 @@ from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from projects import data_model, views
+from projects import ai_jobs, data_model, views
 from projects.data_model import DataModelDraft, DataModelGenerationError, GeneratedDataModel, parse_answer
 from projects.delivery import requirements_markdown
 from projects.llm import InvalidAnswer, LLMError
-from projects.models import CONSENT_VERSION, DataModel, FollowUpQuestion, Project, Transcript, UserStory
+from projects.models import CONSENT_VERSION, AIJob, DataModel, FollowUpQuestion, Project, Transcript, UserStory
 
 User = get_user_model()
 
@@ -105,7 +105,7 @@ def fake_ai(monkeypatch):
         )
         return GeneratedDataModel(model=DataModelDraft.model_validate(BAKERY), provider="groq")
 
-    monkeypatch.setattr(views, "generate_data_model", fake)
+    monkeypatch.setattr(ai_jobs, "generate_data_model", fake)
     return calls
 
 
@@ -252,17 +252,20 @@ def test_summary_is_only_written_during_review(alice, fake_ai, stage):
 
 
 @pytest.mark.django_db
-def test_ai_being_busy_is_explained(alice, monkeypatch):
+def test_ai_being_busy_saves_the_request_for_later(alice, monkeypatch):
     def failing(*args, **kwargs):
         raise DataModelGenerationError("all providers failed")
 
-    monkeypatch.setattr(views, "generate_data_model", failing)
+    monkeypatch.setattr(ai_jobs, "generate_data_model", failing)
     project = make_project(alice)
 
     response = client_for(alice).post(url(project), {}, format="json")
 
-    assert response.status_code == 503
+    # N3: 202 Accepted; nothing written yet, but it will be.
+    assert response.status_code == 202
+    assert response.json()["queued"] is True
     assert not DataModel.objects.exists()
+    assert AIJob.objects.get().kind == "data_model"
 
 
 @pytest.mark.django_db

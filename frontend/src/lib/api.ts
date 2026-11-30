@@ -11,6 +11,17 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * N3: the AI was busy, so the API saved the request to finish later (202).
+ * Nothing changed yet; `message` tells the client what happens next.
+ */
+export class QueuedForLater extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "QueuedForLater";
+  }
+}
+
 async function request<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
   const { token, headers, ...rest } = init;
   const response = await fetch(`${API_URL}${path}`, {
@@ -28,6 +39,10 @@ async function request<T>(path: string, init: RequestInit & { token?: string } =
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     throw new ApiError(response.status, body);
+  }
+  if (response.status === 202) {
+    const body = (await response.json().catch(() => null)) as { detail?: string } | null;
+    throw new QueuedForLater(body?.detail ?? "Our AI is busy, so we've saved your request for later.");
   }
   // 204 No Content (e.g. after a delete) has no body to read.
   if (response.status === 204) {
@@ -84,6 +99,8 @@ export type Project = {
   consent_version: string;
   approved_at: string | null;
   progress: Progress | null;
+  /** N3: requests saved while the AI was busy, e.g. "Writing your stories". */
+  waiting_for_ai: string[];
   created_at: string;
 };
 
