@@ -33,3 +33,11 @@ def no_real_github(monkeypatch):
     monkeypatch.setattr(delivery, "make_http_client", lambda: github.make_http_client())
     monkeypatch.setattr(progress, "make_http_client", lambda: github.make_http_client())
     monkeypatch.setattr(github.time, "sleep", lambda seconds: None)
+
+
+@pytest.fixture(autouse=True)
+def no_real_clerk_invitations(monkeypatch):
+    def offline():
+        raise RuntimeError("Clerk's invitation API is not called in tests")
+
+    monkeypatch.setattr("accounts.invitations.clerk_client", offline)
