@@ -315,3 +315,19 @@ def test_answering_requires_sign_in(project):
     response = APIClient().post(answer_url(project, question), {"answer": "Hi"}, format="json")
 
     assert response.status_code == 401
+
+@pytest.mark.django_db
+def test_a_client_can_stop_and_carry_on_later(alice, project):
+    # C7: every answer is saved as it's given, so leaving loses nothing.
+    questions = [make_question(project, position) for position in range(3)]
+    answer(alice, project, questions[0], {"answer": "Customers and staff"})
+    answer(alice, project, questions[1], {"not_sure": True})
+
+    # Later, on another device: a fresh client session reads the same state.
+    later = client_for(alice).get(reverse("project-questions", args=[project.id])).json()
+
+    assert [q["status"] for q in later] == ["answered", "not_sure", "open"]
+    # The page carries on from the first unanswered question.
+    assert next(q for q in later if q["status"] == "open")["id"] == questions[2].id
+    project.refresh_from_db()
+    assert project.status == Project.Status.INTERVIEWING

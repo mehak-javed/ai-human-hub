@@ -175,6 +175,7 @@ Sending to GitHub needs a GitHub App: see [docs/github-app-setup.md](docs/github
 - [x] Audit log: every AI output, change, approval and push, read-only, filterable by project
 - [x] "Busy today": requests are saved when the free AI limit is hit and finished automatically every 15 minutes
 - [x] Invite-only: the team invites clients by email from the app (Clerk invitations, Restricted sign-up)
+- [x] Launch checks: sign-in, pause and resume, transcription speed, phone layout, free-tier budget ([results](docs/launch-checks.md))
 - [ ] Weekly database backups
 
 See [docs/use-cases.md](docs/use-cases.md) for the full specification.
