@@ -98,3 +98,13 @@ audio minute; Llama 3.3 70B 26,668 neurons per million input tokens and
   needs Vercel Pro.
 - Render's free API sleeps; a paid instance (from $7 a month) keeps it awake
   (N5).
+
+## P5 Weekly backup: passed (1 Dec 2026)
+
+- First real run of `backup.yml`: the copy held **22 tables** of live data
+  and passed `pg_restore --list`; it was locked with the owner's age key and
+  kept as `ai-human-hub-2026-12-01.dump.age` (72 KB) until 1 March 2027.
+- The team dashboard showed **"Last backup: Today"** with no warning.
+- **Restore test:** the owner downloaded the file, unlocked it with the
+  private key on their Mac and listed it with `pg_restore`: all **22 tables**
+  present (docs/backups.md, steps 1–3).
