@@ -96,7 +96,7 @@ export function StoryText({ story }: { story: UserStory }) {
     <>
       {story.github_issue_closed && (
         <p className="mb-1 inline-block rounded bg-ok-soft px-2 py-0.5 text-xs font-medium text-ok">
-          ✓ Built{story.github_issue_number ? ` (issue #${story.github_issue_number} closed)` : ""}
+          ✓ Built
         </p>
       )}
       <p>
@@ -281,21 +281,20 @@ export function StoryForm({
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-/** C10: how much is built, from closed GitHub issues. */
+/** C10: how much is built (from closed GitHub issues, but clients needn't know that). */
 export function ProgressBar({ progress }: { progress: Progress }) {
   const { done, total } = progress;
   const percent = total ? Math.round((done / total) * 100) : 0;
   return (
-    <section
-      aria-labelledby="progress-heading"
-      className="viz-root flex flex-col gap-2 rounded-lg border p-4"
-      style={{ background: "var(--viz-surface)", borderColor: "var(--viz-grid)", color: "var(--viz-text)" }}
-    >
-      <h2 id="progress-heading" className="font-semibold">
-        Progress
-      </h2>
-      <p className="text-2xl font-semibold tabular-nums">
-        {done} of {total} features built <span className="text-base font-normal">({percent}%)</span>
+    <section aria-labelledby="progress-heading" className="card flex flex-col gap-3 p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="progress-heading" className="font-semibold">
+          Progress
+        </h2>
+        <span className="text-sm text-ink-3">{percent}% done</span>
+      </div>
+      <p className="text-2xl font-bold tabular-nums">
+        {done} of {total} features built
       </p>
       <div
         role="progressbar"
@@ -304,17 +303,13 @@ export function ProgressBar({ progress }: { progress: Progress }) {
         aria-valuemax={total}
         aria-valuenow={done}
         aria-valuetext={`${done} of ${total} features built`}
-        className="h-3 w-full overflow-hidden rounded"
-        style={{ background: "var(--viz-grid)" }}
+        className="h-3 w-full overflow-hidden rounded-full bg-surface-2"
       >
-        <div
-          className="h-full rounded"
-          style={{ width: `${percent}%`, minWidth: done ? 4 : 0, background: "var(--viz-series-1)" }}
-        />
+        <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${percent}%`, minWidth: done ? 8 : 0 }} />
       </div>
-      <p className="text-xs" style={{ color: "var(--viz-muted)" }}>
-        A feature counts as built when its GitHub issue is closed.
-        {progress.synced_at && ` Checked with GitHub ${timeFormat.format(new Date(progress.synced_at))}.`}
+      <p className="text-xs text-ink-3">
+        Each feature is marked as built when our developers finish it.
+        {progress.synced_at && ` Last updated ${timeFormat.format(new Date(progress.synced_at))}.`}
       </p>
     </section>
   );
