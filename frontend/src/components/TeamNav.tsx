@@ -6,13 +6,15 @@ export function TeamNav({ current }: { current: "review" | "dashboard" | "audit"
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={active ? "font-semibold underline underline-offset-4" : "text-ink-2"}
+      className={`rounded-full px-4 py-2 transition ${
+        active ? "bg-white text-[#17120f] shadow" : "bg-white/15 text-white hover:bg-white/25"
+      }`}
     >
       {label}
     </Link>
   );
   return (
-    <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <nav className="flex flex-wrap gap-2 text-sm font-medium">
       {item("/admin", "Projects to review", current === "review")}
       {item("/admin/dashboard", "Dashboard", current === "dashboard")}
       {item("/admin/audit", "Audit log", current === "audit")}

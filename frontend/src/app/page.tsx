@@ -10,34 +10,32 @@ const STEPS = [
   },
   {
     title: "Check your plan",
-    text: "Our AI turns what you said into a clear list of features. You change anything that isn't right, then approve it.",
+    text: "Our AI turns what you said into a clear list of features. Change anything that isn't right, then approve it.",
     icon: "M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
   },
   {
     title: "Watch it being built",
-    text: "Our team reviews it and starts building. You can see each feature being finished as it happens.",
+    text: "Our team reviews it and starts building. You see each feature ticked off as it's finished.",
     icon: "M4 19h16M7 15l3-4 3 2 4-6",
   },
 ];
 
 const PROMISES = [
-  {
-    title: "Your details stay private",
-    text: "Names, emails, phone numbers and addresses are hidden before our AI reads anything.",
-  },
-  {
-    title: "Nothing happens without you",
-    text: "You approve your plan before our team sees it, and our team checks it again before building.",
-  },
-  {
-    title: "Delete it any time",
-    text: "One click removes your project and everything you told us. We never keep your recordings.",
-  },
+  { figure: "0", unit: "", title: "Recordings kept", text: "Your voice is turned into text, then the audio is deleted straight away." },
+  { figure: "100", unit: "%", title: "Your approval", text: "Nothing reaches our developers until you've checked and approved your plan." },
+  { figure: "1", unit: " click", title: "To delete it all", text: "Remove your project and everything you told us, whenever you like." },
+];
+
+// The illustration in the hero: what a finished plan looks like.
+const SAMPLE = [
+  { done: true, text: "Customers order a cake online" },
+  { done: true, text: "Pick a collection day and time" },
+  { done: false, text: "Pay by card or in the shop" },
 ];
 
 function Icon({ path }: { path: string }) {
   return (
-    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand">
+    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
       <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d={path} />
       </svg>
@@ -47,82 +45,102 @@ function Icon({ path }: { path: string }) {
 
 export default function Home() {
   return (
-    <main>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-96 max-w-3xl rounded-full bg-brand opacity-15 blur-3xl"
-        />
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 pt-20 pb-16 text-center sm:pt-28">
-          <span className="pill bg-brand-soft text-brand">For small businesses with a big idea</span>
-          <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-            Talk about your idea.
-            <br />
-            <span className="text-brand">We&apos;ll turn it into a plan.</span>
+    <main className="home-hero mx-auto max-w-6xl px-4">
+      {/* Hero, on the red band */}
+      <section className="grid items-center gap-10 pt-10 pb-16 lg:grid-cols-[1.15fr_1fr] lg:pt-16">
+        <div className="flex flex-col gap-6 text-white">
+          <p className="text-white/90">Websites and apps for small businesses</p>
+          <h1 className="text-5xl font-bold tracking-tight text-balance sm:text-7xl">
+            Talk about your idea. We&apos;ll build the plan.
           </h1>
-          <p className="max-w-xl text-lg text-pretty text-ink-2">
-            Describe the website or app you need in your own words. You&apos;ll get a clear plan to check and
-            approve, and our team builds exactly that.
+          <p className="max-w-xl text-lg text-white">
+            Describe what you need in your own words. You get a clear plan to check and approve, and our
+            team builds exactly that.
           </p>
           <Suspense>
             <Show when="signed-in">
-              <Link href="/dashboard" className="btn btn-primary px-6 py-3 text-base">
+              <Link href="/dashboard" className="btn btn-light w-fit px-7 py-3.5 text-base">
                 Go to my projects →
               </Link>
             </Show>
             <Show when="signed-out">
-              <div className="flex flex-col items-center gap-3">
-                <Link href="/sign-in" className="btn btn-primary px-6 py-3 text-base">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/sign-in" className="btn btn-light px-7 py-3.5 text-base">
                   Sign in to your project
                 </Link>
-                <p className="text-sm text-ink-3">New here? We&apos;ll email you an invitation to get started.</p>
+                <span className="text-sm text-white">New here? We&apos;ll email you an invitation.</span>
               </div>
             </Show>
           </Suspense>
         </div>
+
+        {/* A frosted card: a peek at a finished plan */}
+        <div aria-hidden className="relative mx-auto w-full max-w-md">
+          <div className="absolute inset-x-6 -top-4 h-full rounded-[1.75rem] bg-white/10" />
+          <div className="absolute inset-x-3 -top-2 h-full rounded-[1.75rem] bg-white/15" />
+          <div className="relative flex flex-col gap-5 rounded-[1.75rem] border border-white/30 bg-white/20 p-6 text-white shadow-2xl backdrop-blur-md">
+            <div className="flex items-center justify-between text-sm text-white/90">
+              <span>Bakery website</span>
+              <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">↗ Being built</span>
+            </div>
+            <p className="figure text-5xl">
+              8<span className="text-white/60"> / 12</span>
+            </p>
+            <p className="-mt-3 text-sm text-white/90">features built</p>
+            <ul className="flex flex-col gap-2">
+              {SAMPLE.map((item) => (
+                <li key={item.text} className="flex items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 text-sm text-[#17120f]">
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${item.done ? "bg-[#e6f6ee] text-[#047857]" : "bg-[#f5eee8] text-[#736a63]"}`}>
+                    {item.done ? "✓" : "…"}
+                  </span>
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
-      {/* How it works */}
-      <section aria-labelledby="how-heading" className="mx-auto max-w-5xl px-4 py-12">
-        <h2 id="how-heading" className="text-center text-2xl font-bold tracking-tight sm:text-3xl">
+      {/* How it works: white cards overlapping the bottom of the band */}
+      <section aria-labelledby="how-heading" className="pb-6">
+        <h2 id="how-heading" className="sr-only">
           How it works
         </h2>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+        <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="card flex flex-col gap-3 p-6">
+            <li key={step.title} className="card flex flex-col gap-4 p-7">
               <div className="flex items-center justify-between">
                 <Icon path={step.icon} />
-                <span className="text-sm font-semibold text-ink-3">Step {index + 1}</span>
+                <span className="figure text-4xl text-line-strong">0{index + 1}</span>
               </div>
-              <h3 className="text-lg font-semibold">{step.title}</h3>
+              <h3 className="text-xl font-semibold">{step.title}</h3>
               <p className="text-ink-2">{step.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Promises */}
-      <section aria-labelledby="trust-heading" className="mx-auto max-w-5xl px-4 py-12">
-        <div className="card grid gap-8 p-8 sm:grid-cols-3 sm:p-10">
-          <h2 id="trust-heading" className="sr-only">
-            Our promises
-          </h2>
+      {/* Promises, as big figures */}
+      <section aria-labelledby="trust-heading" className="py-12">
+        <h2 id="trust-heading" className="mb-6 text-center text-3xl font-bold tracking-tight">
+          Built around you, and your privacy
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
           {PROMISES.map((promise) => (
-            <div key={promise.title} className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 font-semibold">
-                <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-ok-soft text-sm text-ok">
-                  ✓
-                </span>
-                {promise.title}
-              </span>
+            <div key={promise.title} className="card flex flex-col gap-2 p-7">
+              <p className="figure text-5xl">
+                {promise.figure}
+                <span className="text-ink-3">{promise.unit}</span>
+              </p>
+              <p className="font-semibold">{promise.title}</p>
               <p className="text-ink-2">{promise.text}</p>
             </div>
           ))}
         </div>
         <p className="mt-6 text-center text-sm text-ink-3">
-          Read exactly what we keep and why in our{" "}
-          <Link href="/privacy" className="font-medium text-brand underline-offset-4 hover:underline">
+          Names, emails and phone numbers are hidden before our AI reads anything. Read exactly what we keep in
+          our{" "}
+          <Link href="/privacy" className="font-semibold text-brand underline-offset-4 hover:underline">
             privacy notice
           </Link>
           .

@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 leading-relaxed">
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-12 leading-relaxed">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Privacy notice</h1>
-        <p className="text-ink-2">
+        <h1 className="pt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">Privacy notice</h1>
+        <p className="text-white/90">
           In plain English: what we collect, why, for how long, and how you can delete it.
         </p>
       </header>

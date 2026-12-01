@@ -8,6 +8,21 @@ import { useApi } from "@/lib/useApi";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 
+function Tile({ label, value, of, note }: { label: string; value: number; of?: number; note: string }) {
+  return (
+    <div className="card flex flex-col justify-between gap-6 p-6">
+      <p className="font-medium text-ink-2">{label}</p>
+      <div>
+        <p className="figure text-5xl">
+          {value}
+          {of !== undefined && <span className="text-ink-3">/{of}</span>}
+        </p>
+        <p className="mt-1 text-sm text-ink-3">{note}</p>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectList() {
   const state = useApi(listProjects);
 
@@ -16,7 +31,7 @@ export function ProjectList() {
       <div role="status" className="flex flex-col gap-3">
         <span className="sr-only">Loading your projects…</span>
         {[0, 1].map((i) => (
-          <div key={i} className="card h-28 animate-pulse bg-surface-2" />
+          <div key={i} className="card h-32 animate-pulse" />
         ))}
       </div>
     );
@@ -42,8 +57,21 @@ export function ProjectList() {
       </div>
     );
   }
+  const projects = state.data;
+  const waiting = projects.filter((p) => p.status === "awaiting_client" || p.status === "interviewing").length;
+  const building = projects.filter((p) => p.status === "sent_to_github");
+  const built = building.reduce((sum, p) => sum + (p.progress?.done ?? 0), 0);
+  const planned = building.reduce((sum, p) => sum + (p.progress?.total ?? 0), 0);
   return (
-    <ul className="flex flex-col gap-3">
+    <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Tile label="Projects" value={projects.length} note="that you've started" />
+        <Tile label="Waiting for you" value={waiting} note={waiting ? "need your input" : "nothing to do"} />
+        <Tile label="Being built" value={building.length} note="by our developers" />
+        <Tile label="Features built" value={built} of={planned} note="so far" />
+      </div>
+      <h2 className="text-2xl font-bold tracking-tight">Your projects</h2>
+    <ul className="grid gap-4 md:grid-cols-2">
       {state.data.map((project) => {
         const progress = project.progress;
         const percent = progress?.total ? Math.round((progress.done / progress.total) * 100) : 0;
@@ -51,11 +79,11 @@ export function ProjectList() {
           <li key={project.id}>
             <Link
               href={`/projects/${project.id}`}
-              className="card group flex flex-col gap-3 p-5 transition hover:border-brand hover:shadow-md"
+              className="card group flex h-full flex-col gap-4 p-6 transition hover:-translate-y-0.5 hover:border-brand"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-col">
-                  <span className="text-lg font-semibold group-hover:text-brand">{project.name}</span>
+                  <span className="text-xl font-semibold group-hover:text-brand">{project.name}</span>
                   <span className="text-sm text-ink-3">
                     {PROJECT_TYPES[project.project_type]} · started {dateFormat.format(new Date(project.created_at))}
                   </span>
@@ -78,5 +106,6 @@ export function ProjectList() {
         );
       })}
     </ul>
+    </div>
   );
 }

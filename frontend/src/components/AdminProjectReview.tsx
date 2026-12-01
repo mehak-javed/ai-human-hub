@@ -96,18 +96,21 @@ export function AdminProjectReview({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">{project.name}</h1>
-        <Link href={`/admin/audit?project=${project.id}`} className="text-sm underline">
-          Audit log for this project
+      <header className="flex flex-col gap-2 pt-6 text-white">
+        <Link href="/admin" className="w-fit text-sm font-medium text-white/85 hover:text-white">
+          ← Team review
         </Link>
-        <p className="text-sm text-ink-2">
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{project.name}</h1>
+        <p className="text-sm text-white/85">
           {project.client.name}
           {project.client.email && project.client.email !== project.client.name && ` · ${project.client.email}`}
           {project.approved_at && ` · approved by the client ${dateTimeFormat.format(new Date(project.approved_at))}`}
         </p>
+        <Link href={`/admin/audit?project=${project.id}`} className="w-fit text-sm font-medium text-white underline underline-offset-4">
+          Audit log for this project
+        </Link>
         {!editable && (
-          <p className="mt-2 rounded-md bg-surface-2 p-3 text-sm">
+          <p className="mt-2 rounded-2xl bg-white/90 p-3 text-sm text-[#17120f]">
             {project.status === "sent_to_github"
               ? "These stories have been sent to GitHub, so they can no longer be changed."
               : "The client hasn't approved these stories yet, so they can't be reviewed."}

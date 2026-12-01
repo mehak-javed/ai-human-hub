@@ -28,10 +28,12 @@ export const STAGES: Record<ProjectStatus, { label: string; next: string; tone: 
   },
 };
 
-export function StatusPill({ status }: { status: ProjectStatus }) {
+export function StatusPill({ status, onBand = false }: { status: ProjectStatus; onBand?: boolean }) {
   const stage = STAGES[status];
+  // On the red band: a black pill, like the highlights in the design.
+  const tone = onBand ? "bg-black text-white px-4 py-1.5 text-sm" : stage.tone;
   return (
-    <span className={`pill ${stage.tone}`}>
+    <span className={`pill ${tone}`}>
       <span aria-hidden>{stage.mark}</span>
       {stage.label}
     </span>
