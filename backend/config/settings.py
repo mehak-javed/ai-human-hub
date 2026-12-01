@@ -129,6 +129,13 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
     "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
 ).split(",")
 
+# Where clients use the app; invitation links open its /sign-up page (A1).
+# Defaults to the first allowed origin that isn't localhost.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "").strip().rstrip("/") or next(
+    (o.strip().rstrip("/") for o in CORS_ALLOWED_ORIGINS if "localhost" not in o),
+    CORS_ALLOWED_ORIGINS[0].strip().rstrip("/"),
+)
+
 # Clerk: the secret key verifies session tokens. Tokens are only accepted when
 # they were issued to one of our own frontend origins (authorized parties).
 

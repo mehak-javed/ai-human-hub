@@ -17,9 +17,12 @@ client, and only invited people should get in.
   Backend API to create an invitation: Clerk sends the email, the link works
   once and expires after 7 days. The page lists invitations waiting to be
   accepted and can cancel one (`.../revoke/`).
-- **Clerk's own sign-up page handles the link.** We don't build a sign-up
-  page; with no `redirect_url`, the invitation opens Clerk's hosted page and
-  then returns to the app.
+- **Our own sign-up page handles the link.** The invitation's `redirect_url`
+  is `<FRONTEND_URL>/sign-up`, a page with Clerk's `<SignUp/>` form inside our
+  layout; it reads the invitation from the link. (First version left it out:
+  live, the client went through Clerk's hosted pages and ended on Clerk's
+  developer dashboard, which no client should ever see.) Sign-in is our own
+  `/sign-in` page too, and the header no longer offers a public "Sign up".
 - **Nothing new in our database.** Clerk keeps the invitations. On the
   invited person's first request our API creates their user as before, with
   the `client` role; `public_metadata.role = "client"` records the intent in
