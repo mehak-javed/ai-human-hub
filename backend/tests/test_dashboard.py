@@ -225,3 +225,58 @@ def test_no_warning_below_80_percent(admin, settings):
     record_ai_call("workers_ai", "user_stories", neurons=500)
 
     assert get_dashboard(admin).json()["ai_usage"]["warnings"] == []
+
+
+# --- Backups (P5) -----------------------------------------------------------------
+
+
+DIGEST = "ab" * 32
+
+
+@pytest.mark.django_db
+def test_the_backup_job_records_each_backup(capsys):
+    from django.core.management import call_command
+
+    from projects.models import BackupRecord
+
+    call_command("record_backup", name="ai-human-hub-2026-12-06.dump.age", size=48213, sha256=DIGEST, run_url="https://github.com/x/y/actions/runs/1")
+
+    backup = BackupRecord.objects.get()
+    assert (backup.name, backup.size_bytes, backup.sha256) == ("ai-human-hub-2026-12-06.dump.age", 48213, DIGEST)
+    assert "Recorded backup" in capsys.readouterr().out
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("size, digest", [(0, DIGEST), (10, "not-a-digest")])
+def test_an_empty_or_garbled_backup_is_refused(size, digest):
+    from django.core.management import CommandError, call_command
+
+    from projects.models import BackupRecord
+
+    with pytest.raises(CommandError):
+        call_command("record_backup", name="x", size=size, sha256=digest)
+    assert not BackupRecord.objects.exists()
+
+
+@pytest.mark.django_db
+def test_the_dashboard_warns_until_the_first_backup(admin):
+    body = get_dashboard(admin).json()["backups"]
+
+    assert body["last_at"] is None
+    assert body["warning"] == "No database backup has been taken yet."
+
+
+@pytest.mark.django_db
+def test_a_recent_backup_needs_no_warning_and_an_old_one_does(admin, settings):
+    from projects.models import BackupRecord
+
+    settings.BACKUP_MAX_AGE_DAYS = 8
+    backup = BackupRecord.objects.create(name="b", size_bytes=1, sha256=DIGEST)
+    BackupRecord.objects.filter(pk=backup.pk).update(created_at=timezone.now() - timedelta(days=3))
+
+    fresh = get_dashboard(admin).json()["backups"]
+    assert (fresh["age_days"], fresh["warning"]) == (3, None)
+
+    BackupRecord.objects.filter(pk=backup.pk).update(created_at=timezone.now() - timedelta(days=9))
+    old = get_dashboard(admin).json()["backups"]
+    assert old["warning"] == "The newest database backup is 9 days old."

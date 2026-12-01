@@ -167,6 +167,9 @@ GITHUB_APP_SLUG = os.environ.get("GITHUB_APP_SLUG", "").strip()
 # Signs the App's webhook deliveries (G4). Set the same value in the App's settings.
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
 
+# P5: the team dashboard warns when the newest backup is older than this.
+BACKUP_MAX_AGE_DAYS = 8
+
 # N3: the scheduled job that finishes requests saved while the AI was busy
 # sends this as a Bearer token. Unset means the endpoint is off.
 AI_QUEUE_TOKEN = os.environ.get("AI_QUEUE_TOKEN", "").strip()

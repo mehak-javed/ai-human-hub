@@ -8,7 +8,7 @@ from .questions import TOPICS
 # The version of the recording notice the client agreed to (C2). Change it
 # whenever the notice text in the frontend changes, so we always know exactly
 # which wording each client accepted.
-CONSENT_VERSION = "2026-11-25"
+CONSENT_VERSION = "2026-12-01"
 
 
 class Project(models.Model):
@@ -411,3 +411,23 @@ class AIJob(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} ({self.get_status_display()})"
+
+
+class BackupRecord(models.Model):
+    """One weekly database backup (P5), recorded by the backup job after upload.
+
+    The backup itself is an encrypted file kept by GitHub Actions; only the
+    owner's private key can open it. This row only says that it exists.
+    """
+
+    name = models.CharField(max_length=120)
+    size_bytes = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    run_url = models.URLField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.name

@@ -74,6 +74,12 @@ export default function PrivacyPage() {
           after it was last changed if it never got that far. After that it is deleted
           automatically. We keep only a note that a project was deleted and when, with no content.
         </p>
+        <p>
+          Once a week we also make a <strong>locked backup</strong> of everything, in case something
+          goes wrong. Only we hold the key that opens it, and each backup is deleted after{" "}
+          <strong>90 days</strong>. So something you delete can stay inside a locked backup for up to
+          90 days, and is never restored unless we have to recover from a fault.
+        </p>
       </Section>
 
       <Section title="How to delete it">
@@ -89,7 +95,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <p className="text-sm text-neutral-500">Last updated 25 November 2026.</p>
+      <p className="text-sm text-neutral-500">Last updated 1 December 2026.</p>
     </main>
   );
 }

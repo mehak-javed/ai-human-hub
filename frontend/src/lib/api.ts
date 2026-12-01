@@ -529,6 +529,14 @@ export type Dashboard = {
     }[];
     warnings: string[];
   };
+  /** P5: the newest weekly backup, and a warning if there's none or it's old. */
+  backups: {
+    last_at: string | null;
+    age_days: number | null;
+    size_bytes?: number;
+    run_url?: string;
+    warning: string | null;
+  };
 };
 
 /** A8: one entry in the team's audit log. Holds no client words, only counts and IDs. */

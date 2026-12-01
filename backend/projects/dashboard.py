@@ -11,7 +11,7 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncWeek
 from django.utils import timezone
 
-from .models import AIUsage, GitHubPush, Project, StoryChange, UserStory
+from .models import AIUsage, BackupRecord, GitHubPush, Project, StoryChange, UserStory
 
 WEEKS_SHOWN = 12
 DAYS_SHOWN = 14
@@ -169,6 +169,22 @@ def ai_usage(now) -> dict:
     }
 
 
+def backups(now) -> dict:
+    """P5: when the newest weekly backup was taken, with a warning if it's old."""
+    last = BackupRecord.objects.first()
+    limit = settings.BACKUP_MAX_AGE_DAYS
+    if last is None:
+        return {"last_at": None, "age_days": None, "warning": "No database backup has been taken yet."}
+    age = (now - last.created_at).days
+    return {
+        "last_at": last.created_at,
+        "age_days": age,
+        "size_bytes": last.size_bytes,
+        "run_url": last.run_url,
+        "warning": f"The newest database backup is {age} days old." if age >= limit else None,
+    }
+
+
 def dashboard() -> dict:
     now = timezone.now()
     return {
@@ -178,4 +194,5 @@ def dashboard() -> dict:
         "projects_by_client": projects_by_client(),
         "ai_quality": ai_quality(),
         "ai_usage": ai_usage(now),
+        "backups": backups(now),
     }
