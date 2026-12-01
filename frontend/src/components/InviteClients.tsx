@@ -42,7 +42,7 @@ export function InviteClients() {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={submit} className="flex flex-col gap-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
+      <form onSubmit={submit} className="flex flex-col gap-3 card p-4">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">Client&apos;s email address</span>
           Clerk emails them a link to create their account. It works once and expires after 7 days.
@@ -71,14 +71,14 @@ export function InviteClients() {
           Waiting to be accepted ({waiting.length})
         </h2>
         {waiting.length === 0 ? (
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">No open invitations.</p>
+          <p className="text-sm text-ink-2">No open invitations.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200 rounded-lg border border-neutral-300 dark:divide-neutral-800 dark:border-neutral-700">
+          <ul className="flex flex-col divide-y divide-line card">
             {waiting.map((invitation) => (
               <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                 <span>
                   <span className="font-medium">{invitation.email}</span>
-                  <span className="block text-xs text-neutral-500">
+                  <span className="block text-xs text-ink-3">
                     Sent {dateFormat.format(new Date(invitation.created_at))}
                     {invitation.expires_at && ` · expires ${dateFormat.format(new Date(invitation.expires_at))}`}
                   </span>
@@ -86,7 +86,7 @@ export function InviteClients() {
                 <button
                   type="button"
                   disabled={revoke.busy}
-                  className="text-sm text-red-700 underline dark:text-red-400"
+                  className="text-sm text-danger underline"
                   onClick={() =>
                     revoke.run(async (token) => {
                       await revokeInvitation(token, invitation.id);

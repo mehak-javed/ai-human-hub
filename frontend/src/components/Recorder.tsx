@@ -174,12 +174,12 @@ export function Recorder({
   }
 
   const buttonClass =
-    "rounded-md border border-neutral-300 px-4 py-2 font-medium disabled:opacity-50 dark:border-neutral-700";
+    "rounded-md border border-line px-4 py-2 font-medium disabled:opacity-50 ";
   const primaryClass =
-    "rounded-md bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900";
+    "rounded-md btn btn-primary px-4 py-2 font-medium  disabled:opacity-50 ";
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
+    <section className="flex flex-col gap-4 card p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">{title}</h2>
         <span className="font-mono text-sm" aria-label="Recording time">
@@ -187,7 +187,7 @@ export function Recorder({
         </span>
       </div>
 
-      <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">
+      <p role="status" className="text-sm text-ink-2">
         {phase === "idle" && hint}
         {phase === "recording" && "Recording… speak naturally. You can pause at any time."}
         {phase === "paused" && "Paused."}
@@ -240,7 +240,7 @@ export function Recorder({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

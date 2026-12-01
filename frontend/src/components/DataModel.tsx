@@ -50,7 +50,7 @@ export function DataModel({ project }: { project: Project }) {
       </h2>
       {summary ? (
         <>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+          <p className="text-sm text-ink-2">
             {summary.confirmed_at
               ? `What the system will keep. You confirmed this on ${dateFormat.format(new Date(summary.confirmed_at))}.`
               : "What the system will keep, as our AI understood it from your interview. Check it before you approve."}
@@ -84,13 +84,13 @@ export function DataModelView({ summary }: { summary: DataModelData }) {
     <div className="flex flex-col gap-3">
       <ul className="grid gap-3 sm:grid-cols-2">
         {summary.entities.map((entity) => (
-          <li key={entity.name} className="rounded-lg border border-neutral-300 p-4 text-sm dark:border-neutral-700">
+          <li key={entity.name} className="card p-4 text-sm">
             <h3 className="font-semibold">{entity.name}</h3>
-            <p className="mb-2 text-neutral-600 dark:text-neutral-300">{entity.description}</p>
+            <p className="mb-2 text-ink-2">{entity.description}</p>
             <table className="w-full text-left">
               <caption className="sr-only">Fields of {entity.name}</caption>
               <thead>
-                <tr className="text-xs text-neutral-500">
+                <tr className="text-xs text-ink-3">
                   <th className="py-1 pr-2 font-medium">Field</th>
                   <th className="py-1 pr-2 font-medium">Type</th>
                   <th className="py-1 font-medium">Needed</th>
@@ -98,11 +98,11 @@ export function DataModelView({ summary }: { summary: DataModelData }) {
               </thead>
               <tbody>
                 {entity.fields.map((field) => (
-                  <tr key={field.name} className="border-t border-neutral-200 align-top dark:border-neutral-800">
+                  <tr key={field.name} className="border-t border-line align-top">
                     <td className="py-1 pr-2">
                       {field.name}
                       {field.note && (
-                        <span className="block text-xs text-neutral-500">{field.note}</span>
+                        <span className="block text-xs text-ink-3">{field.note}</span>
                       )}
                     </td>
                     <td className="py-1 pr-2">{summary.field_types[field.type] ?? field.type}</td>
@@ -147,7 +147,7 @@ function ChangeDataModel({
           setNote("");
         });
       }}
-      className="flex flex-col gap-2 rounded-lg border border-neutral-300 p-4 text-sm dark:border-neutral-700"
+      className="flex flex-col gap-2 card p-4 text-sm"
     >
       <label className="flex flex-col gap-1">
         <span className="font-semibold">Something not right?</span>

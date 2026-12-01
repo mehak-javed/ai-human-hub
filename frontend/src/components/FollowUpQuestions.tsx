@@ -26,9 +26,9 @@ type Props = {
 const VOICE_ANSWER_SECONDS = 2 * 60;
 
 const buttonClass =
-  "rounded-md border border-neutral-300 px-4 py-2 font-medium disabled:opacity-50 dark:border-neutral-700";
+  "rounded-md border border-line px-4 py-2 font-medium disabled:opacity-50 ";
 const primaryClass =
-  "rounded-md bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900";
+  "rounded-md btn btn-primary px-4 py-2 font-medium  disabled:opacity-50 ";
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -110,7 +110,7 @@ function AskForQuestions({
   }
   if (!hasTranscripts) {
     return (
-      <p className="text-neutral-600 dark:text-neutral-300">
+      <p className="text-ink-2">
         After your recording, our AI will check whether anything important is missing.
       </p>
     );
@@ -135,7 +135,7 @@ function AskForQuestions({
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-neutral-600 dark:text-neutral-300">
+      <p className="text-ink-2">
         When you&apos;ve finished explaining, our AI will check for missing details, such as who
         will use it, payments or deadlines, and ask you about them one at a time.
       </p>
@@ -145,7 +145,7 @@ function AskForQuestions({
         </button>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -172,7 +172,7 @@ function QuestionList({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600 dark:text-neutral-300">
+      <p className="text-sm text-ink-2">
         {done} of {questions.length} answered
       </p>
 
@@ -197,14 +197,14 @@ function QuestionList({
 
       {done > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-neutral-600 dark:text-neutral-300">
+          <summary className="cursor-pointer text-ink-2">
             Your answers
           </summary>
           <ol className="mt-2 flex flex-col gap-2">
             {questions
               .filter((q) => q.status !== "open")
               .map((q) => (
-                <li key={q.id} className="rounded-md bg-neutral-100 p-3 dark:bg-neutral-900">
+                <li key={q.id} className="rounded-md bg-surface-2 p-3">
                   <p className="font-medium">{q.question}</p>
                   <p className="whitespace-pre-wrap">{q.status === "not_sure" ? "Not sure" : q.answer}</p>
                   {canAnswer && (
@@ -262,8 +262,8 @@ function CurrentQuestion({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
-      <p className="text-xs uppercase tracking-wide text-neutral-500">
+    <div className="flex flex-col gap-3 card p-4">
+      <p className="text-xs uppercase tracking-wide text-ink-3">
         Question {number} of {total} · {QUESTION_TOPICS[question.topic]}
       </p>
       <p className="text-lg font-medium">{question.question}</p>
@@ -286,7 +286,7 @@ function CurrentQuestion({
               onChange={(event) => setText(event.target.value)}
               rows={3}
               maxLength={2000}
-              className="rounded-md border border-neutral-300 p-2 text-base dark:border-neutral-700 dark:bg-neutral-950"
+              className="rounded-md border border-line p-2 text-base"
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -314,7 +314,7 @@ function CurrentQuestion({
       </button>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

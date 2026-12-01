@@ -97,17 +97,17 @@ export function AdminProjectReview({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">{project.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{project.name}</h1>
         <Link href={`/admin/audit?project=${project.id}`} className="text-sm underline">
           Audit log for this project
         </Link>
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="text-sm text-ink-2">
           {project.client.name}
           {project.client.email && project.client.email !== project.client.name && ` · ${project.client.email}`}
           {project.approved_at && ` · approved by the client ${dateTimeFormat.format(new Date(project.approved_at))}`}
         </p>
         {!editable && (
-          <p className="mt-2 rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-900">
+          <p className="mt-2 rounded-md bg-surface-2 p-3 text-sm">
             {project.status === "sent_to_github"
               ? "These stories have been sent to GitHub, so they can no longer be changed."
               : "The client hasn't approved these stories yet, so they can't be reviewed."}
@@ -132,7 +132,7 @@ export function AdminProjectReview({ id }: { id: string }) {
           )}
         </div>
         {editable && !merging && (
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+          <p className="text-sm text-ink-2">
             Tick two or more overlapping stories to merge them. Every change is recorded with your
             name.
           </p>
@@ -167,7 +167,7 @@ export function AdminProjectReview({ id }: { id: string }) {
           <h2 id="team-data-heading" className="text-xl font-semibold">
             Data model
           </h2>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+          <p className="text-sm text-ink-2">
             Written by AI from the masked interview
             {project.data_model.confirmed_at ? " and confirmed by the client" : ""}. It goes into
             requirements.md.
@@ -189,11 +189,11 @@ function ClientWords({ project }: { project: AdminProjectDetail }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">What the client told us</h2>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-ink-3">
         Personal details are hidden here too, the same way as for the AI.
       </p>
       {project.masked_transcripts.map((text, index) => (
-        <p key={index} className="whitespace-pre-wrap rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-900">
+        <p key={index} className="whitespace-pre-wrap rounded-md bg-surface-2 p-3 text-sm">
           {text}
         </p>
       ))}
@@ -202,7 +202,7 @@ function ClientWords({ project }: { project: AdminProjectDetail }) {
           {project.answers.map((qa, index) => (
             <div key={index}>
               <dt className="font-medium">{qa.question}</dt>
-              <dd className="whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{qa.answer}</dd>
+              <dd className="whitespace-pre-wrap text-ink-2">{qa.answer}</dd>
             </div>
           ))}
         </dl>
@@ -233,7 +233,7 @@ function AdminStoryCard({
   const cancel = () => setMode("view");
 
   return (
-    <li className="flex gap-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
+    <li className="flex gap-3 card p-4">
       {editable && mode === "view" && (
         <input
           type="checkbox"
@@ -244,7 +244,7 @@ function AdminStoryCard({
         />
       )}
       <div className="flex flex-1 flex-col gap-2">
-        <p className="text-xs uppercase tracking-wide text-neutral-500">
+        <p className="text-xs uppercase tracking-wide text-ink-3">
           {story.priority} · {story.origin === "ai" ? (story.client_edited ? "AI, changed by client" : "AI") : story.origin}
         </p>
 
@@ -282,7 +282,7 @@ function AdminStoryCard({
             <button type="button" onClick={() => setMode("split")} className="underline">
               Split
             </button>
-            <button type="button" onClick={() => setMode("reject")} className="text-red-600 underline">
+            <button type="button" onClick={() => setMode("reject")} className="text-danger underline">
               Reject
             </button>
           </div>
@@ -358,7 +358,7 @@ function SplitEditor({
     <form onSubmit={submit} className="flex flex-col gap-4 text-sm">
       <p>Split this story into smaller ones. They take its place in the list.</p>
       {parts.map((part, index) => (
-        <fieldset key={index} className="flex flex-col gap-3 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+        <fieldset key={index} className="flex flex-col gap-3 rounded-md border border-line p-3">
           <legend className="px-1 font-medium">Part {index + 1}</legend>
           <StoryFields
             value={part}
@@ -368,7 +368,7 @@ function SplitEditor({
             <button
               type="button"
               onClick={() => setParts((current) => current.filter((_, i) => i !== index))}
-              className="self-start text-red-600 underline"
+              className="self-start text-danger underline"
             >
               Remove this part
             </button>
@@ -419,10 +419,10 @@ function MergeEditor({
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-3 rounded-lg border border-dashed border-neutral-400 p-4 text-sm"
+      className="flex flex-col gap-3 rounded-lg border border-dashed border-line-strong p-4 text-sm"
     >
       <h3 className="font-semibold">Merge {stories.length} stories into one</h3>
-      <ul className="list-disc pl-5 text-neutral-600 dark:text-neutral-300">
+      <ul className="list-disc pl-5 text-ink-2">
         {stories.map((s) => (
           <li key={s.id}>{s.goal}</li>
         ))}
@@ -466,16 +466,16 @@ function ChangeLog({ changes }: { changes: StoryChange[] }) {
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">Change log</h2>
       {changes.length === 0 ? (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">No changes yet.</p>
+        <p className="text-sm text-ink-2">No changes yet.</p>
       ) : (
         <ol className="flex flex-col gap-2 text-sm">
           {changes.map((change) => (
-            <li key={change.id} className="rounded-md bg-neutral-100 p-3 dark:bg-neutral-900">
+            <li key={change.id} className="rounded-md bg-surface-2 p-3">
               <p className="font-medium">
                 {ACTION_LABELS[change.action]} by {change.changed_by} ·{" "}
                 {dateTimeFormat.format(new Date(change.created_at))}
               </p>
-              <p className="text-neutral-600 dark:text-neutral-300">{describeChange(change)}</p>
+              <p className="text-ink-2">{describeChange(change)}</p>
               {change.note && <p className="mt-1">Reason: {change.note}</p>}
             </li>
           ))}

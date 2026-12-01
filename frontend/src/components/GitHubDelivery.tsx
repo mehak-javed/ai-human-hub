@@ -16,7 +16,7 @@ export function GitHubDelivery({ project, onChanged }: { project: AdminProjectDe
       <h2 className="text-xl font-semibold">GitHub</h2>
 
       {!project.github.configured ? (
-        <p className="rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-900">
+        <p className="rounded-md bg-surface-2 p-3 text-sm">
           Our GitHub App isn&apos;t set up yet, so nothing can be sent. Add its ID and private key to
           the API&apos;s environment variables.
         </p>
@@ -41,12 +41,12 @@ export function GitHubDelivery({ project, onChanged }: { project: AdminProjectDe
       {project.pushes.length > 0 && (
         <ol className="flex flex-col gap-2 text-sm">
           {project.pushes.map((push) => (
-            <li key={push.id} className="rounded-md bg-neutral-100 p-3 dark:bg-neutral-900">
+            <li key={push.id} className="rounded-md bg-surface-2 p-3">
               <p className="font-medium">
                 {push.status === "succeeded" ? "Sent" : push.status === "failed" ? "Failed" : "Sending"} by{" "}
                 {push.pushed_by} · {dateTimeFormat.format(new Date(push.started_at))}
               </p>
-              <p className="text-neutral-600 dark:text-neutral-300">
+              <p className="text-ink-2">
                 {push.issues_created} issues created, {push.issues_updated} updated
                 {push.commit_url && (
                   <>
@@ -57,7 +57,7 @@ export function GitHubDelivery({ project, onChanged }: { project: AdminProjectDe
                   </>
                 )}
               </p>
-              {push.error && <p className="mt-1 text-red-600">{push.error}</p>}
+              {push.error && <p className="mt-1 text-danger">{push.error}</p>}
             </li>
           ))}
         </ol>
@@ -92,7 +92,7 @@ function ConnectRepo({ project, onConnected }: { project: AdminProjectDetail; on
         />
       </label>
       {project.github.install_url && (
-        <p className="text-neutral-600 dark:text-neutral-300">
+        <p className="text-ink-2">
           The repository must be private and have our GitHub App installed.{" "}
           <a href={project.github.install_url} className="underline" target="_blank" rel="noreferrer">
             Install the App
@@ -128,7 +128,7 @@ function SendButton({ project, onSent }: { project: AdminProjectDetail; onSent: 
   }
 
   return (
-    <div className="flex flex-col items-start gap-2 rounded-lg bg-neutral-100 p-4 text-sm dark:bg-neutral-900">
+    <div className="flex flex-col items-start gap-2 rounded-lg bg-surface-2 p-4 text-sm">
       {confirming ? (
         <>
           <p>
