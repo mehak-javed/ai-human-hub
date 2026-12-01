@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { Journey } from "@/components/Journey";
+import { PageHeader } from "@/components/PageHeader";
 import { ProjectActions } from "@/components/ProjectActions";
 import { StatusPill } from "@/components/status";
 import { ProgressBar } from "@/components/story-ui";
@@ -39,19 +39,17 @@ export function ProjectDetail({ id }: { id: string }) {
   const project = updated ?? state.data;
   return (
     <>
-      <header className="flex flex-col gap-3">
-        <Link href="/dashboard" className="text-sm font-medium text-ink-3 hover:text-brand">
-          ← My projects
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{project.name}</h1>
-          <StatusPill status={project.status} />
-        </div>
-        <p className="text-sm text-ink-3">
-          {PROJECT_TYPES[project.project_type]} · started {dateTimeFormat.format(new Date(project.consent_given_at))}
-          {project.approved_at && ` · approved ${dateTimeFormat.format(new Date(project.approved_at))}`}
-        </p>
-      </header>
+      <PageHeader
+        back={{ href: "/dashboard", label: "My projects" }}
+        title={project.name}
+        actions={<StatusPill status={project.status} onBand />}
+        subtitle={
+          <p className="text-sm">
+            {PROJECT_TYPES[project.project_type]} · started {dateTimeFormat.format(new Date(project.consent_given_at))}
+            {project.approved_at && ` · approved ${dateTimeFormat.format(new Date(project.approved_at))}`}
+          </p>
+        }
+      />
       <Journey status={project.status} />
       {project.waiting_for_ai.length > 0 && (
         <p role="status" className="card border-warn/30 bg-warn-soft p-4 text-sm text-warn">

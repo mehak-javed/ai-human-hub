@@ -1,47 +1,54 @@
 @import "tailwindcss";
 
-/* Design tokens: one calm indigo brand on soft neutrals, chosen for clients
-   who aren't technical. Every colour has a dark-mode twin; text pairs meet
-   WCAG AA contrast on their surfaces. */
+/* Design tokens: "ember". A deep red that fades through orange into peach
+   at the top of every page, with crisp white cards floating over it, black
+   pill highlights and big, confident numbers. Every colour has a dark-mode
+   twin; text pairs meet WCAG AA contrast on their surfaces. */
 :root {
-  --canvas: #f6f6fb;
+  --canvas: #faf6f2;
   --surface: #ffffff;
-  --surface-2: #f0f0f7;
-  --line: #e3e3ee;
-  --line-strong: #c8c8da;
-  --ink: #15152a;
-  --ink-2: #4a4a62;
-  --ink-3: #6e6e86;
-  --brand: #4f46e5;
-  --brand-strong: #4338ca;
-  --brand-soft: #eef0ff;
+  --surface-2: #f5eee8;
+  --line: #ede3da;
+  --line-strong: #d9cabd;
+  --ink: #17120f;
+  --ink-2: #57504a;
+  --ink-3: #736a63;
+  --brand: #c2410c;
+  --brand-strong: #9a3412;
+  --brand-soft: #fff0e6;
   --on-brand: #ffffff;
   --ok: #047857;
-  --ok-soft: #e7f8f0;
-  --warn: #92400e;
-  --warn-soft: #fff6e0;
+  --ok-soft: #e6f6ee;
+  --warn: #9a3412;
+  --warn-soft: #fff1e6;
   --danger: #b91c1c;
+  /* The band: deep red at the top, through ember, fading into the page. */
+  --band: linear-gradient(180deg, #4a0704 0%, #8e1208 24%, #c2300f 46%, #e8611f 64%, #f6a35f 80%, #fbd9b6 91%, var(--canvas) 100%);
+  /* The home page's hero is taller, so its red lasts longer behind the text. */
+  --band-home: linear-gradient(180deg, #4a0704 0%, #8e1208 30%, #b8290d 52%, #c5340f 66%, #e45a1d 78%, #f6a35f 87%, #fbd9b6 93%, var(--canvas) 100%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0d0d16;
-    --surface: #161623;
-    --surface-2: #1e1e2d;
-    --line: #2a2a3d;
-    --line-strong: #3d3d55;
-    --ink: #ececf5;
-    --ink-2: #b4b4c8;
-    --ink-3: #8c8ca6;
-    --brand: #8187f7;
-    --brand-strong: #a5abfb;
-    --brand-soft: #1f2042;
-    --on-brand: #0d0d16;
+    --canvas: #120d0b;
+    --surface: #1b1411;
+    --surface-2: #261c18;
+    --line: #33261f;
+    --line-strong: #4a382e;
+    --ink: #f6efe9;
+    --ink-2: #c9bcb3;
+    --ink-3: #a3978f;
+    --brand: #ff8a5b;
+    --brand-strong: #ffa780;
+    --brand-soft: #3a1c10;
+    --on-brand: #17120f;
     --ok: #4ade9e;
     --ok-soft: #10291f;
     --warn: #fbbf4d;
-    --warn-soft: #2d2412;
+    --warn-soft: #2d2010;
     --danger: #f87171;
+    --band: linear-gradient(180deg, #3a0503 0%, #6e0e06 28%, #9c2a0d 52%, #a8481a 70%, #5c2a14 86%, var(--canvas) 100%);
+    --band-home: linear-gradient(180deg, #3a0503 0%, #6e0e06 30%, #962a0d 55%, #a8481a 72%, #5c2a14 88%, var(--canvas) 100%);
   }
 }
 
@@ -79,7 +86,8 @@ body {
 }
 
 ::selection {
-  background: var(--brand-soft);
+  background: #fbd9b6;
+  color: #17120f;
 }
 
 /* Shared building blocks, used by every page. */
@@ -88,8 +96,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
-  padding: 0.6rem 1.1rem;
+  border-radius: 9999px;
+  padding: 0.65rem 1.25rem;
   font-weight: 600;
   line-height: 1.25;
   transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms;
@@ -103,12 +111,24 @@ body {
   }
 }
 
+/* The main action: a black pill (white in dark mode), like the highlights. */
 @utility btn-primary {
-  background: var(--brand);
-  color: var(--on-brand);
-  box-shadow: 0 1px 2px rgb(15 15 40 / 0.12);
+  background: var(--ink);
+  color: var(--canvas);
+  box-shadow: 0 1px 2px rgb(23 18 15 / 0.2);
   &:hover:not(:disabled) {
-    background: var(--brand-strong);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+}
+
+/* On the red band: a white pill. */
+@utility btn-light {
+  background: #ffffff;
+  color: #17120f;
+  box-shadow: 0 6px 20px rgb(74 7 4 / 0.25);
+  &:hover:not(:disabled) {
+    background: #fff0e6;
   }
 }
 
@@ -123,7 +143,7 @@ body {
 }
 
 @utility field {
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
@@ -132,15 +152,31 @@ body {
   &:focus {
     outline: none;
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px var(--brand-soft);
+    box-shadow: 0 0 0 4px var(--brand-soft);
   }
 }
 
+/* The gradient at the top of every page. Taller on the home page. */
+.top-band {
+  background: var(--band);
+  height: 26rem;
+}
+body:has(.home-hero) .top-band {
+  height: 52rem;
+  background: var(--band-home);
+}
+/* Big figures: tight, bold, with the "decimal" part softer. */
+@utility figure {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
 @utility card {
-  border-radius: 1rem;
+  border-radius: 1.75rem;
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: 0 1px 2px rgb(15 15 40 / 0.04), 0 4px 16px rgb(15 15 40 / 0.04);
+  box-shadow: 0 1px 2px rgb(23 18 15 / 0.04), 0 10px 30px rgb(74 7 4 / 0.07);
 }
 
 @utility pill {
