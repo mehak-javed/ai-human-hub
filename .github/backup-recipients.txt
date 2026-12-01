@@ -2,3 +2,4 @@
 # A public key can only lock backups, never open them, so it's safe here.
 # The matching private key stays with the owner (see docs/backups.md).
 # Add one line starting with "age1"; the backup job does nothing until then.
+age17tj0ptlquyvnzxhcuykqgu6fk859qkktsxzkrgr8mrnhgatkj5xqw45e99
