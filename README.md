@@ -114,6 +114,7 @@ Each significant decision is written up as an Architecture Decision Record:
 | [0010](docs/adr/0010-data-model-extraction.md) | AI-extracted data model, confirmed by the client, tables in requirements.md |
 | [0011](docs/adr/0011-audit-log.md) | Append-only audit log with no client words in it |
 | [0012](docs/adr/0012-ai-busy-queue.md) | Save AI requests when every provider is busy; finish them on a schedule |
+| [0013](docs/adr/0013-invite-only-clients.md) | Clients join by invitation only, through Clerk |
 
 ## Running it locally
 
@@ -173,7 +174,8 @@ Sending to GitHub needs a GitHub App: see [docs/github-app-setup.md](docs/github
 - [x] Data model: AI extracts entities, fields and relationships; the client confirms; tables in requirements.md
 - [x] Audit log: every AI output, change, approval and push, read-only, filterable by project
 - [x] "Busy today": requests are saved when the free AI limit is hit and finished automatically every 15 minutes
-- [ ] Weekly database backups and invite-only sign-up
+- [x] Invite-only: the team invites clients by email from the app (Clerk invitations, Restricted sign-up)
+- [ ] Weekly database backups
 
 See [docs/use-cases.md](docs/use-cases.md) for the full specification.
 

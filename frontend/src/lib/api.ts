@@ -565,6 +565,27 @@ export function getAuditLog(
   return request<AuditPage>(`/api/admin/audit/${query}`, { token, signal });
 }
 
+/** A1: a Clerk invitation the client hasn't accepted yet. */
+export type Invitation = {
+  id: string;
+  email: string;
+  status: string;
+  created_at: string;
+  expires_at: string | null;
+};
+
+export function listInvitations(token: string, signal?: AbortSignal): Promise<{ invitations: Invitation[] }> {
+  return request("/api/admin/invitations/", { token, signal });
+}
+
+export function inviteClient(token: string, email: string): Promise<Invitation> {
+  return request("/api/admin/invitations/", { token, method: "POST", body: JSON.stringify({ email }) });
+}
+
+export function revokeInvitation(token: string, id: string): Promise<void> {
+  return request(`/api/admin/invitations/${encodeURIComponent(id)}/revoke/`, { token, method: "POST" });
+}
+
 export function getDashboard(token: string, signal?: AbortSignal): Promise<Dashboard> {
   return request<Dashboard>("/api/admin/dashboard/", { token, signal });
 }

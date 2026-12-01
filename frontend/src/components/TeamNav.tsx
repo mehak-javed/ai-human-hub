@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Switch between the team's pages. */
-export function TeamNav({ current }: { current: "review" | "dashboard" | "audit" }) {
+export function TeamNav({ current }: { current: "review" | "dashboard" | "audit" | "invite" }) {
   const item = (href: string, label: string, active: boolean) => (
     <Link
       href={href}
@@ -12,10 +12,11 @@ export function TeamNav({ current }: { current: "review" | "dashboard" | "audit"
     </Link>
   );
   return (
-    <nav className="flex gap-4 text-sm">
+    <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {item("/admin", "Projects to review", current === "review")}
       {item("/admin/dashboard", "Dashboard", current === "dashboard")}
       {item("/admin/audit", "Audit log", current === "audit")}
+      {item("/admin/invite", "Invite clients", current === "invite")}
     </nav>
   );
 }
