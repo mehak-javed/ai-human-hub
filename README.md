@@ -181,6 +181,12 @@ Sending to GitHub needs a GitHub App: see [docs/github-app-setup.md](docs/github
 
 See [docs/use-cases.md](docs/use-cases.md) for the full specification.
 
+Decided against, for now (reasons on each issue):
+
+- **Always-on API** ([#45](https://github.com/mehak-javed/ai-human-hub/issues/45)): the free Render plan sleeps when idle, so the first request can wait about a minute. A paid instance (from $7/month) is one setting away, worth it once there are paying clients.
+- **GitHub project board** ([#30](https://github.com/mehak-javed/ai-human-hub/issues/30)): GitHub Apps can't manage boards on personal accounts, and the client's progress bar from closed issues already covers the need.
+
+
 ## License
 
 [MIT](LICENSE)
