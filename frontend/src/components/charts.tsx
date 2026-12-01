@@ -43,7 +43,7 @@ export function ChartCard({
 }) {
   return (
     <section
-      className="viz-root flex flex-col gap-3 rounded-lg border p-4"
+      className="viz-root flex flex-col gap-3 rounded-[1.75rem] border p-6"
       style={{ background: "var(--viz-surface)", borderColor: "var(--viz-grid)", color: "var(--viz-text)" }}
     >
       <header>
@@ -87,13 +87,13 @@ export function ChartCard({
 export function StatTile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div
-      className="viz-root flex flex-col gap-1 rounded-lg border p-4"
+      className="viz-root flex flex-col gap-2 rounded-[1.75rem] border p-6"
       style={{ background: "var(--viz-surface)", borderColor: "var(--viz-grid)", color: "var(--viz-text)" }}
     >
       <span className="text-sm" style={{ color: "var(--viz-text-2)" }}>
         {label}
       </span>
-      <span className="text-3xl font-semibold tabular-nums">{value}</span>
+      <span className="figure text-4xl">{value}</span>
       {note && (
         <span className="text-xs" style={{ color: "var(--viz-muted)" }}>
           {note}
