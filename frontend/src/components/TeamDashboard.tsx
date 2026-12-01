@@ -44,7 +44,9 @@ export function TeamDashboard() {
     return <p role="status">{state.status === 403 ? "This page is only for our team." : "Could not load the dashboard."}</p>;
   }
 
-  const { overview, interviews_by_week, stories_by_priority, projects_by_client, ai_quality, ai_usage } = state.data;
+  const { overview, interviews_by_week, stories_by_priority, projects_by_client, ai_quality, ai_usage, backups } =
+    state.data;
+  const warnings = [...ai_usage.warnings, ...(backups.warning ? [backups.warning] : [])];
   const limit = ai_usage.workers_ai_daily_neurons;
   const today = ai_usage.days[ai_usage.days.length - 1];
 
@@ -57,9 +59,9 @@ export function TeamDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {ai_usage.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <div role="alert" className="flex flex-col gap-1 rounded-lg border border-amber-500 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-50">
-          {ai_usage.warnings.map((warning) => (
+          {warnings.map((warning) => (
             <p key={warning}>
               <span aria-hidden>⚠️ </span>
               <strong>Warning:</strong> {warning}
@@ -74,6 +76,19 @@ export function TeamDashboard() {
         <StatTile label="Interviews this week" value={formatNumber(overview.interviews_this_week)} />
         <StatTile label="Stories created" value={formatNumber(overview.stories_created)} />
         <StatTile label="Issues pushed" value={formatNumber(overview.issues_pushed)} note="to GitHub" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTile
+          label="Last backup"
+          value={
+            backups.age_days === null
+              ? "None yet"
+              : backups.age_days === 0
+                ? "Today"
+                : `${backups.age_days} day${backups.age_days === 1 ? "" : "s"} ago`
+          }
+          note="weekly, encrypted"
+        />
       </div>
 
       {/* AI7: how good is the AI? */}
