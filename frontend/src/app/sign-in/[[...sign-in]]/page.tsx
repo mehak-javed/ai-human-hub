@@ -4,7 +4,11 @@ import { Suspense } from "react";
 // Our own sign-in page, so clients never leave our site for Clerk's.
 export default function SignInPage() {
   return (
-    <main className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-12">
+    <main className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-14">
+      <div className="flex flex-col gap-1 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <p className="text-ink-2">Sign in to see your projects.</p>
+      </div>
       {/* Clerk's form reads the URL, so it renders inside Suspense. */}
       <Suspense fallback={<p role="status">Loading…</p>}>
         <SignIn />

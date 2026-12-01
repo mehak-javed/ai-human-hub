@@ -69,18 +69,18 @@ export function Stories({ project, hasTranscripts, onProjectChange }: Props) {
       )}
 
       {reviewing && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="text-sm text-ink-2">
           Written by AI from the masked version of your words. Change anything that isn&apos;t
           right, add what&apos;s missing, then approve them.
         </p>
       )}
       {project.status === "awaiting_admin" && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="text-sm text-ink-2">
           You approved these stories. Our team is reviewing them now.
         </p>
       )}
       {project.status === "sent_to_github" && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="text-sm text-ink-2">
           Our team has started building these. Each one is marked as built when it&apos;s done.
         </p>
       )}
@@ -143,7 +143,7 @@ function WriteStories({
 
   if (!hasTranscripts) {
     return (
-      <p className="text-neutral-600 dark:text-neutral-300">
+      <p className="text-ink-2">
         Record your explanation first. Then our AI can turn it into user stories.
       </p>
     );
@@ -151,7 +151,7 @@ function WriteStories({
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-neutral-600 dark:text-neutral-300">
+      <p className="text-ink-2">
         When you&apos;ve finished explaining and answered our questions, our AI will turn your words
         into user stories. You can then review and change them, but not record any more.
       </p>
@@ -164,7 +164,7 @@ function WriteStories({
         {busy ? "Writing…" : "Finish and write my user stories"}
       </button>
       {busy && (
-        <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p role="status" className="text-sm text-ink-2">
           Our AI is reading what you said and writing your stories. This can take up to a minute.
         </p>
       )}
@@ -191,7 +191,7 @@ function StoryCard({
 
   if (editing) {
     return (
-      <li className="rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
+      <li className="card p-4">
         <StoryForm
           initial={story}
           submitLabel="Save changes"
@@ -210,10 +210,10 @@ function StoryCard({
   }
 
   return (
-    <li className="rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
+    <li className="card p-4">
       <StoryText story={story} />
       {(story.origin === "client" || story.client_edited) && (
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2 text-xs text-ink-3">
           {story.origin === "client" ? "Added by you" : "Changed by you"}
         </p>
       )}
@@ -231,7 +231,7 @@ function StoryCard({
                 onRemoved();
               })
             }
-            className="text-red-600 underline disabled:opacity-50"
+            className="text-danger underline disabled:opacity-50"
           >
             {busy ? "Removing…" : "Remove"}
           </button>
@@ -255,7 +255,7 @@ function AddStory({ projectId, onAdded }: { projectId: number; onAdded: (story: 
   }
 
   return (
-    <div className="rounded-lg border border-dashed border-neutral-400 p-4">
+    <div className="rounded-lg border border-dashed border-line-strong p-4">
       <h3 className="mb-3 font-semibold">Add a missing story</h3>
       <StoryForm
         initial={EMPTY_STORY}
@@ -293,7 +293,7 @@ function ReviseStories({
           setNote("");
         });
       }}
-      className="flex flex-col gap-2 rounded-lg border border-neutral-300 p-4 text-sm dark:border-neutral-700"
+      className="flex flex-col gap-2 card p-4 text-sm"
     >
       <label className="flex flex-col gap-1">
         <span className="font-semibold">Ask our AI to change them</span>
@@ -328,7 +328,7 @@ function ApproveStories({
   const { busy, error, run } = useAction();
 
   return (
-    <div className="flex flex-col items-start gap-2 rounded-lg bg-neutral-100 p-4 dark:bg-neutral-900">
+    <div className="flex flex-col items-start gap-2 rounded-lg bg-surface-2 p-4">
       {confirming ? (
         <>
           <p>

@@ -45,7 +45,7 @@ export function NewProjectForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={handleSubmit} className="card flex flex-col gap-6 p-6 sm:p-8" noValidate>
       <div className="flex flex-col gap-1">
         <label htmlFor="name" className="font-medium">
           Project name
@@ -58,10 +58,10 @@ export function NewProjectForm() {
           required
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? "name-error" : undefined}
-          className="rounded-md border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-700"
+          className="field"
         />
         {errors.name && (
-          <p id="name-error" className="text-sm text-red-600">
+          <p id="name-error" className="text-sm text-danger">
             {errors.name.join(" ")}
           </p>
         )}
@@ -75,7 +75,7 @@ export function NewProjectForm() {
           id="project_type"
           value={projectType}
           onChange={(event) => setProjectType(event.target.value as ProjectType)}
-          className="rounded-md border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-700"
+          className="field"
         >
           {Object.entries(PROJECT_TYPES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -84,20 +84,20 @@ export function NewProjectForm() {
           ))}
         </select>
         {errors.project_type && (
-          <p className="text-sm text-red-600">{errors.project_type.join(" ")}</p>
+          <p className="text-sm text-danger">{errors.project_type.join(" ")}</p>
         )}
       </div>
 
-      <fieldset className="flex flex-col gap-3 rounded-lg border border-neutral-300 p-4 dark:border-neutral-700">
-        <legend className="px-1 font-medium">Before you record</legend>
-        <ul className="list-disc pl-5 text-sm text-neutral-700 dark:text-neutral-300">
+      <fieldset className="flex flex-col gap-3 rounded-xl bg-surface-2 p-5">
+        <legend className="float-left mb-1 font-semibold">Before you record</legend>
+        <ul className="list-disc pl-5 text-sm text-ink-2">
           <li>Your voice recording is turned into text and the audio is deleted straight away.</li>
           <li>Names, emails, phone numbers and addresses are hidden before any AI sees the text.</li>
           <li>We keep the text and your approved user stories for up to 12 months.</li>
           <li>You can delete your project and all its data yourself, at any time.</li>
         </ul>
         <p className="text-sm">
-          <Link href="/privacy" className="underline" target="_blank">
+          <Link href="/privacy" className="font-medium text-brand underline-offset-4 hover:underline" target="_blank">
             Read our full privacy notice
           </Link>
         </p>
@@ -107,19 +107,19 @@ export function NewProjectForm() {
             checked={consent}
             onChange={(event) => setConsent(event.target.checked)}
             aria-describedby={errors.consent ? "consent-error" : undefined}
-            className="mt-1"
+            className="mt-1 h-4 w-4 accent-brand"
           />
           <span>I have read this notice and agree to my voice being recorded and transcribed.</span>
         </label>
         {errors.consent && (
-          <p id="consent-error" className="text-sm text-red-600">
+          <p id="consent-error" className="text-sm text-danger">
             {errors.consent.join(" ")}
           </p>
         )}
       </fieldset>
 
       {formError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {formError}
         </p>
       )}
@@ -127,7 +127,7 @@ export function NewProjectForm() {
       <button
         type="submit"
         disabled={!consent || submitting}
-        className="w-fit rounded-md bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+        className="btn btn-primary w-fit px-6"
       >
         {submitting ? "Creating…" : "Start project"}
       </button>

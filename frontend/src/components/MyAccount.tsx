@@ -15,7 +15,7 @@ export function MyAccount() {
   }
   const { name, email } = state.data;
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-neutral-300 p-4 text-sm dark:border-neutral-700">
+    <dl className="card grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-5 text-sm">
       {name && name !== email && (
         <>
           <dt className="font-medium">Name</dt>
@@ -24,7 +24,7 @@ export function MyAccount() {
       )}
       <dt className="font-medium">Email</dt>
       <dd className="break-all">{email || "Not available yet"}</dd>
-      <dd className="col-span-2 mt-1 text-xs text-neutral-500">
+      <dd className="col-span-2 mt-1 text-xs text-ink-3">
         To change these, use your picture in the top right corner.
       </dd>
     </dl>

@@ -17,12 +17,9 @@ import {
 
 export const PRIORITY_ORDER: StoryPriority[] = ["must", "should", "nice"];
 
-export const buttonClass =
-  "rounded-md border border-neutral-300 px-4 py-2 font-medium disabled:opacity-50 dark:border-neutral-700";
-export const primaryClass =
-  "rounded-md bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900";
-export const inputClass =
-  "rounded-md border border-neutral-300 p-2 text-base dark:border-neutral-700 dark:bg-neutral-950";
+export const buttonClass = "btn btn-secondary";
+export const primaryClass = "btn btn-primary";
+export const inputClass = "field";
 
 // Words whose first letter is misleading: "a user", "a one-off buyer", "an hour".
 const SOUNDS_LIKE_CONSONANT = /^(?:u(?:s|ni|ti|r[aeiou])|eu|one\b|once\b)/i;
@@ -81,13 +78,13 @@ export function ErrorText({ error }: { error: string | null }) {
   if (!error) return null;
   if (error.startsWith(QUEUED_MARK)) {
     return (
-      <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+      <p role="status" className="rounded-md bg-warn-soft p-3 text-sm text-warn">
         {error}
       </p>
     );
   }
   return (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-danger">
       {error}
     </p>
   );
@@ -98,7 +95,7 @@ export function StoryText({ story }: { story: UserStory }) {
   return (
     <>
       {story.github_issue_closed && (
-        <p className="mb-1 inline-block rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-900 dark:bg-green-950 dark:text-green-200">
+        <p className="mb-1 inline-block rounded bg-ok-soft px-2 py-0.5 text-xs font-medium text-ok">
           ✓ Built{story.github_issue_number ? ` (issue #${story.github_issue_number} closed)` : ""}
         </p>
       )}
@@ -106,7 +103,7 @@ export function StoryText({ story }: { story: UserStory }) {
         As {withArticle(story.role)}, I want to <strong>{story.goal}</strong>, so that{" "}
         {story.reason.replace(/\.$/, "")}.
       </p>
-      <ul className="mt-2 list-disc pl-5 text-sm text-neutral-600 dark:text-neutral-300">
+      <ul className="mt-2 list-disc pl-5 text-sm text-ink-2">
         {story.acceptance_criteria.map((criterion, index) => (
           <li key={index}>{criterion}</li>
         ))}

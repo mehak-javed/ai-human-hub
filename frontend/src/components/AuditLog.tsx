@@ -47,7 +47,7 @@ export function AuditLog() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600 dark:text-neutral-300">
+      <p className="text-sm text-ink-2">
         Every AI output, change, approval and GitHub push. Entries are written by the app and can&apos;t
         be changed. They hold counts and IDs only, never what the client said.
       </p>
@@ -71,18 +71,18 @@ export function AuditLog() {
       {events.length === 0 ? (
         <p>Nothing recorded yet.</p>
       ) : (
-        <ol className="flex flex-col divide-y divide-neutral-200 rounded-lg border border-neutral-300 dark:divide-neutral-800 dark:border-neutral-700">
+        <ol className="flex flex-col divide-y divide-line card">
           {events.map((event) => (
             <li key={event.id} className="grid gap-1 p-3 text-sm sm:grid-cols-[10rem_1fr]">
-              <time dateTime={event.at} className="text-neutral-500 tabular-nums">
+              <time dateTime={event.at} className="text-ink-3 tabular-nums">
                 {timeFormat.format(new Date(event.at))}
               </time>
               <div className="flex flex-col gap-0.5">
                 <p>
                   <span className="font-medium">{event.label}</span>
-                  {event.detail && <span className="text-neutral-600 dark:text-neutral-300"> · {event.detail}</span>}
+                  {event.detail && <span className="text-ink-2"> · {event.detail}</span>}
                 </p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-3">
                   {ACTORS[event.actor] ?? event.actor} · {event.who && `${event.who} · `}
                   {event.project_name ? (
                     <Link href={`/admin/projects/${event.project_id}`} className="underline">

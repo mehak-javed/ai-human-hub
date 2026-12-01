@@ -13,5 +13,9 @@ export function AdminLink() {
   if (state.kind !== "loaded" || state.data.role !== "admin") {
     return null;
   }
-  return <Link href="/admin">Team review</Link>;
+  return (
+    <Link href="/admin" className="hover:text-ink">
+      Team review
+    </Link>
+  );
 }

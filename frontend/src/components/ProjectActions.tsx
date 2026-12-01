@@ -15,7 +15,7 @@ export function ProjectActions({ project }: { project: Project }) {
   const approved = project.status === "awaiting_admin" || project.status === "sent_to_github";
 
   return (
-    <section className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+    <section className="flex flex-col gap-3 border-t border-line pt-6">
       <h2 className="text-xl font-semibold">Your data</h2>
 
       {approved && (
@@ -43,7 +43,7 @@ export function ProjectActions({ project }: { project: Project }) {
       )}
 
       {confirming ? (
-        <div className="flex flex-col items-start gap-2 rounded-lg border border-red-300 p-4 text-sm dark:border-red-900">
+        <div className="flex flex-col items-start gap-2 rounded-lg border border-danger p-4 text-sm">
           <p>
             Delete <strong>{project.name}</strong>? Your recordings&apos; text, answers and stories
             are removed straight away and can&apos;t be recovered.
@@ -60,7 +60,7 @@ export function ProjectActions({ project }: { project: Project }) {
                   router.push("/dashboard");
                 })
               }
-              className="rounded-md bg-red-600 px-4 py-2 font-medium text-white disabled:opacity-50"
+              className="btn bg-red-600 text-white hover:bg-red-700"
             >
               {remove.busy ? "Deleting…" : "Yes, delete everything"}
             </button>
@@ -71,7 +71,7 @@ export function ProjectActions({ project }: { project: Project }) {
           <ErrorText error={remove.error} />
         </div>
       ) : (
-        <button type="button" onClick={() => setConfirming(true)} className="self-start text-sm text-red-600 underline">
+        <button type="button" onClick={() => setConfirming(true)} className="self-start text-sm text-danger underline">
           Delete project
         </button>
       )}

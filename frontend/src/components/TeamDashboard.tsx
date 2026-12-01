@@ -60,7 +60,7 @@ export function TeamDashboard() {
   return (
     <div className="flex flex-col gap-6">
       {warnings.length > 0 && (
-        <div role="alert" className="flex flex-col gap-1 rounded-lg border border-amber-500 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-50">
+        <div role="alert" className="flex flex-col gap-1 rounded-lg border border-warn bg-warn-soft p-4 text-sm text-warn">
           {warnings.map((warning) => (
             <p key={warning}>
               <span aria-hidden>⚠️ </span>

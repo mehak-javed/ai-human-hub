@@ -59,7 +59,7 @@ export function Transcripts({ project, onProjectChange }: Props) {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">What you&apos;ve told us</h2>
         {transcripts.length === 0 ? (
-          <p className="text-neutral-600 dark:text-neutral-300">
+          <p className="text-ink-2">
             Nothing yet. Your words will appear here as text after each recording.
           </p>
         ) : (
@@ -67,22 +67,22 @@ export function Transcripts({ project, onProjectChange }: Props) {
             {transcripts.map((transcript) => (
               <li
                 key={transcript.id}
-                className="rounded-lg border border-neutral-300 p-4 dark:border-neutral-700"
+                className="card p-4"
               >
                 <p className="whitespace-pre-wrap">{transcript.text}</p>
                 <details className="mt-3 text-sm">
-                  <summary className="cursor-pointer text-neutral-600 dark:text-neutral-300">
+                  <summary className="cursor-pointer text-ink-2">
                     What our AI will see
                   </summary>
-                  <p className="mt-2 whitespace-pre-wrap rounded-md bg-neutral-100 p-3 dark:bg-neutral-900">
+                  <p className="mt-2 whitespace-pre-wrap rounded-md bg-surface-2 p-3">
                     {transcript.masked_text}
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-ink-3">
                     Names, emails, phone numbers and addresses are hidden before any AI reads your
                     words.
                   </p>
                 </details>
-                <p className="mt-2 text-xs text-neutral-500">
+                <p className="mt-2 text-xs text-ink-3">
                   Recorded at {timeFormat.format(new Date(transcript.created_at))}
                 </p>
               </li>

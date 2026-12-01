@@ -13,8 +13,8 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 leading-relaxed">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold">Privacy notice</h1>
-        <p className="text-neutral-600 dark:text-neutral-300">
+        <h1 className="text-3xl font-bold tracking-tight">Privacy notice</h1>
+        <p className="text-ink-2">
           In plain English: what we collect, why, for how long, and how you can delete it.
         </p>
       </header>
@@ -95,14 +95,14 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <p className="text-sm text-neutral-500">Last updated 1 December 2026.</p>
+      <p className="text-sm text-ink-3">Last updated 1 December 2026.</p>
     </main>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="card flex flex-col gap-3 p-6">
       <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>

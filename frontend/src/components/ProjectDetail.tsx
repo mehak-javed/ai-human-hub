@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 
+import { Journey } from "@/components/Journey";
 import { ProjectActions } from "@/components/ProjectActions";
+import { StatusPill } from "@/components/status";
 import { ProgressBar } from "@/components/story-ui";
 import { Transcripts } from "@/components/Transcripts";
-import { getProject, type Project, PROJECT_STATUSES, PROJECT_TYPES } from "@/lib/api";
+import { getProject, type Project, PROJECT_TYPES } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 
 const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -36,23 +39,22 @@ export function ProjectDetail({ id }: { id: string }) {
   const project = updated ?? state.data;
   return (
     <>
-      <h1 className="text-3xl font-semibold">{project.name}</h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-neutral-300 p-4 text-sm dark:border-neutral-700">
-        <dt className="font-medium">Type</dt>
-        <dd>{PROJECT_TYPES[project.project_type]}</dd>
-        <dt className="font-medium">Status</dt>
-        <dd>{PROJECT_STATUSES[project.status]}</dd>
-        <dt className="font-medium">Consent given</dt>
-        <dd>{dateTimeFormat.format(new Date(project.consent_given_at))}</dd>
-        {project.approved_at && (
-          <>
-            <dt className="font-medium">Approved</dt>
-            <dd>{dateTimeFormat.format(new Date(project.approved_at))}</dd>
-          </>
-        )}
-      </dl>
+      <header className="flex flex-col gap-3">
+        <Link href="/dashboard" className="text-sm font-medium text-ink-3 hover:text-brand">
+          ← My projects
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold tracking-tight">{project.name}</h1>
+          <StatusPill status={project.status} />
+        </div>
+        <p className="text-sm text-ink-3">
+          {PROJECT_TYPES[project.project_type]} · started {dateTimeFormat.format(new Date(project.consent_given_at))}
+          {project.approved_at && ` · approved ${dateTimeFormat.format(new Date(project.approved_at))}`}
+        </p>
+      </header>
+      <Journey status={project.status} />
       {project.waiting_for_ai.length > 0 && (
-        <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+        <p role="status" className="card border-warn/30 bg-warn-soft p-4 text-sm text-warn">
           ⏳ Our AI hit its free limit, so we saved this for later: {project.waiting_for_ai.join(", ").toLowerCase()}. It
           will finish automatically; check back here in a while.
         </p>

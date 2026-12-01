@@ -6,7 +6,7 @@ export function TeamNav({ current }: { current: "review" | "dashboard" | "audit"
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={active ? "font-semibold underline underline-offset-4" : "text-neutral-600 dark:text-neutral-300"}
+      className={active ? "font-semibold underline underline-offset-4" : "text-ink-2"}
     >
       {label}
     </Link>

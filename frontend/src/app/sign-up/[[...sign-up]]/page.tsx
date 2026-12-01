@@ -6,10 +6,11 @@ import { Suspense } from "react";
 // sign-up is closed and the form says so.
 export default function SignUpPage() {
   return (
-    <main className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-12">
-      <p className="text-center text-neutral-600 dark:text-neutral-300">
-        Welcome! Create your account to tell us about your project.
-      </p>
+    <main className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-14">
+      <div className="flex flex-col gap-1 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">Welcome!</h1>
+        <p className="text-ink-2">Create your account, then tell us about your project.</p>
+      </div>
       {/* Clerk's form reads the URL, so it renders inside Suspense. */}
       <Suspense fallback={<p role="status">Loading…</p>}>
         <SignUp />

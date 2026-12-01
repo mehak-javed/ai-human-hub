@@ -84,18 +84,18 @@ export function AdminProjectList() {
             <li key={project.id}>
               <Link
                 href={`/admin/projects/${project.id}`}
-                className="flex items-center justify-between gap-4 rounded-lg border border-neutral-300 p-4 hover:border-neutral-500 dark:border-neutral-700"
+                className="flex items-center justify-between gap-4 card p-4 hover:border-brand"
               >
                 <span className="flex flex-col">
                   <span className="font-medium">{project.name}</span>
-                  <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                  <span className="text-sm text-ink-2">
                     {project.client.name} · {PROJECT_TYPES[project.project_type]} ·{" "}
                     {project.story_count} {project.story_count === 1 ? "story" : "stories"}
                     {project.approved_at &&
                       ` · approved ${dateFormat.format(new Date(project.approved_at))}`}
                   </span>
                 </span>
-                <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs dark:bg-neutral-800">
+                <span className="rounded-full bg-surface-2 px-3 py-1 text-xs">
                   {TEAM_STATUSES[project.status]}
                 </span>
               </Link>
