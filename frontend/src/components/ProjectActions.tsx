@@ -43,12 +43,12 @@ export function ProjectActions({ project }: { project: Project }) {
       )}
 
       {confirming ? (
-        <div className="flex flex-col items-start gap-2 rounded-lg border border-danger p-4 text-sm">
+        <div className="flex flex-col items-start gap-2 card border-danger p-4 text-sm">
           <p>
             Delete <strong>{project.name}</strong>? Your recordings&apos; text, answers and stories
             are removed straight away and can&apos;t be recovered.
             {project.status === "sent_to_github" &&
-              " Issues already in your GitHub repository stay there."}
+              " Work our developers have already started on your project isn't affected."}
           </p>
           <div className="flex gap-2">
             <button
