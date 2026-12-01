@@ -42,7 +42,8 @@ export function errorMessage(error: unknown): string {
     if (typeof body?.detail === "string") return body.detail;
     if (error.status === 429) return "You've asked our AI a lot. Please wait a while and try again.";
     if (error.status === 400 && body) return "Please check the highlighted story and try again.";
-    return `Something went wrong. Please try again (error ${error.status}).`;
+    // No status codes: our clients aren't developers. The team sees details in the logs.
+    return "Something went wrong on our side. Please try again in a moment.";
   }
   return "Something went wrong. Please try again.";
 }
