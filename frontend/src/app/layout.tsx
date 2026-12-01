@@ -1,4 +1,4 @@
-import { ClerkProvider, Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -20,7 +20,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <ClerkProvider>
+        {/* Our own sign-in and sign-up pages; signed-in people land on their projects. */}
+        <ClerkProvider
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          signInFallbackRedirectUrl="/dashboard"
+          signUpFallbackRedirectUrl="/dashboard"
+        >
           <header className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
             <Link href="/" className="font-semibold">
               AI Human Hub
@@ -29,8 +35,10 @@ export default function RootLayout({
               <Suspense>
                 <Show when="signed-out">
                   <Link href="/privacy">Privacy</Link>
-                  <SignInButton />
-                  <SignUpButton />
+                  {/* No public sign-up: clients join from their invitation email (A1). */}
+                  <Link href="/sign-in" className="font-medium underline">
+                    Sign in
+                  </Link>
                 </Show>
                 <Show when="signed-in">
                   <Link href="/dashboard">Dashboard</Link>

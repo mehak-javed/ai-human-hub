@@ -1,8 +1,9 @@
 """Invite a client by email through Clerk (A1).
 
 With sign-up set to "Restricted" in Clerk, an invitation is the only way in.
-Clerk emails the link; the person signs up on Clerk's page and our API
-creates their user (role: client) on the first request, as for anyone.
+Clerk emails the link, which opens our own /sign-up page; the person signs
+up there and our API creates their user (role: client) on the first
+request, as for anyone.
 """
 
 import logging
@@ -68,6 +69,9 @@ def invite(email: str) -> Invitation:
                     "public_metadata": {"role": "client"},
                     "notify": True,
                     "expires_in_days": EXPIRES_IN_DAYS,
+                    # Our own sign-up page, so the client never sees Clerk's
+                    # developer pages (seen live with no redirect set).
+                    "redirect_url": f"{settings.FRONTEND_URL}/sign-up",
                 }
             )
     except (ClerkErrors, SDKError, OSError) as exc:

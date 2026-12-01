@@ -74,7 +74,8 @@ def client_for(user):
 
 
 @pytest.mark.django_db
-def test_the_team_invites_a_client_by_email(admin, clerk):
+def test_the_team_invites_a_client_by_email(admin, clerk, settings):
+    settings.FRONTEND_URL = "https://ai-human-hub.vercel.app"
     response = client_for(admin).post(reverse("admin-invitations"), {"email": " Sam@Example.com "}, format="json")
 
     assert response.status_code == 201
@@ -85,6 +86,8 @@ def test_the_team_invites_a_client_by_email(admin, clerk):
     assert sent["notify"] is True
     assert sent["expires_in_days"] == 7
     assert sent["public_metadata"] == {"role": "client"}
+    # The link opens our own sign-up page, never Clerk's.
+    assert sent["redirect_url"] == "https://ai-human-hub.vercel.app/sign-up"
 
 
 @pytest.mark.django_db
