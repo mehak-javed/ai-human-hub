@@ -16,7 +16,7 @@ export function ProjectActions({ project }: { project: Project }) {
 
   return (
     <section className="flex flex-col gap-3 border-t border-line pt-6">
-      <h2 className="text-xl font-semibold">Your data</h2>
+      <h2 className="text-2xl font-bold tracking-tight">Download or delete</h2>
 
       {approved && (
         <div className="flex flex-col items-start gap-1">
@@ -45,7 +45,7 @@ export function ProjectActions({ project }: { project: Project }) {
       {confirming ? (
         <div className="flex flex-col items-start gap-2 card border-danger p-4 text-sm">
           <p>
-            Delete <strong>{project.name}</strong>? Your recordings&apos; text, answers and stories
+            Delete <strong>{project.name}</strong>? Your recordings&apos; text, answers and plan
             are removed straight away and can&apos;t be recovered.
             {project.status === "sent_to_github" &&
               " Work our developers have already started on your project isn't affected."}

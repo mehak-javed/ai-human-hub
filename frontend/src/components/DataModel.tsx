@@ -45,7 +45,7 @@ export function DataModel({ project }: { project: Project }) {
 
   return (
     <section aria-labelledby="data-model-heading" className="flex flex-col gap-3">
-      <h2 id="data-model-heading" className="text-xl font-semibold">
+      <h2 id="data-model-heading" className="text-2xl font-bold tracking-tight">
         Your data
       </h2>
       {summary ? (

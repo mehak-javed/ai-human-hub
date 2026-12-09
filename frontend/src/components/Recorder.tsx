@@ -3,6 +3,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 
+import { buttonClass, primaryClass } from "@/components/story-ui";
 import { ApiError } from "@/lib/api";
 
 type Phase = "idle" | "recording" | "paused" | "recorded" | "sending";
@@ -14,6 +15,8 @@ type Props = {
   send: (token: string, audio: Blob) => Promise<void>;
   title?: string;
   hint?: string;
+  /** Smaller, for answering one question. */
+  compact?: boolean;
 };
 
 // Opus in WebM (Chrome, Firefox, Edge) or AAC in MP4 (Safari, iPhone).
@@ -51,8 +54,9 @@ function errorMessage(error: unknown): string {
 export function Recorder({
   maxSeconds,
   send: upload,
-  title = "Record your explanation",
-  hint = "Press Record and describe your idea in your own words.",
+  title = "Tell us about your idea",
+  hint = "Press the button and describe your idea, the way you'd explain it to a friend.",
+  compact = false,
 }: Props) {
   const { getToken } = useAuth();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -173,59 +177,78 @@ export function Recorder({
     }
   }
 
-  const buttonClass =
-    "rounded-md border border-line px-4 py-2 font-medium disabled:opacity-50 ";
-  const primaryClass =
-    "rounded-md btn btn-primary px-4 py-2 font-medium  disabled:opacity-50 ";
+  const percent = Math.min(100, Math.round((seconds / maxSeconds) * 100));
+  const live = phase === "recording";
+  // The big round button: start when idle, stop while recording or paused.
+  const showMain = phase === "idle" || phase === "recording" || phase === "paused";
+  const mainLabel = phase === "idle" ? "Start recording" : "Stop recording";
 
   return (
-    <section className="flex flex-col gap-4 card p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">{title}</h2>
-        <span className="font-mono text-sm" aria-label="Recording time">
-          {formatTime(seconds)} / {formatTime(maxSeconds)}
-        </span>
+    <section className={`card flex flex-col items-center gap-5 text-center ${compact ? "p-5" : "p-8"}`}>
+      <div className="flex flex-col gap-1">
+        <h2 className={`${compact ? "text-lg" : "text-2xl"} font-bold tracking-tight`}>{title}</h2>
+        <p role="status" className="text-ink-2">
+          {phase === "idle" && hint}
+          {phase === "recording" && "Listening… speak naturally. You can pause at any time."}
+          {phase === "paused" && "Paused. Carry on when you're ready."}
+          {phase === "recorded" && "Listen back, then send it, or record again."}
+          {phase === "sending" && "Turning your recording into text…"}
+        </p>
       </div>
 
-      <p role="status" className="text-sm text-ink-2">
-        {phase === "idle" && hint}
-        {phase === "recording" && "Recording… speak naturally. You can pause at any time."}
-        {phase === "paused" && "Paused."}
-        {phase === "recorded" && "Listen back, then send it or record again."}
-        {phase === "sending" && "Turning your recording into text…"}
-      </p>
+      {showMain && (
+        <div className="relative flex items-center justify-center">
+          {/* A soft pulse while we're listening */}
+          {live && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-brand opacity-30" />}
+          <button
+            type="button"
+            onClick={() => (phase === "idle" ? start() : stop())}
+            aria-label={mainLabel}
+            className={`relative flex items-center justify-center rounded-full text-white shadow-xl transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand ${
+              compact ? "h-20 w-20" : "h-28 w-28"
+            } ${phase === "idle" ? "bg-gradient-to-br from-[#e8611f] to-[#8e1208]" : "bg-[#17120f]"}`}
+          >
+            {phase === "idle" ? (
+              <svg viewBox="0 0 24 24" aria-hidden className={compact ? "h-8 w-8" : "h-11 w-11"} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 9a7 7 0 0 1-14 0m7 7v3" />
+              </svg>
+            ) : (
+              <span aria-hidden className={`rounded-md bg-white ${compact ? "h-6 w-6" : "h-8 w-8"}`} />
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Time used, as a big figure and a thin bar */}
+      {phase !== "idle" && (
+        <div className="flex w-full max-w-xs flex-col gap-2">
+          <p className="figure text-4xl" aria-label="Recording time">
+            {formatTime(seconds)}
+            <span className="text-ink-3"> / {formatTime(maxSeconds)}</span>
+          </p>
+          <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+            <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+      )}
+      {phase === "idle" && <p className="text-sm text-ink-3">Up to {formatTime(maxSeconds)} at a time</p>}
 
       {audio && phase !== "sending" && (
-        <audio controls src={audio.url} className="w-full">
+        <audio controls src={audio.url} className="w-full max-w-md">
           Your browser can&apos;t play the recording.
         </audio>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {phase === "idle" && (
-          <button type="button" onClick={start} className={primaryClass}>
-            Record
+      <div className="flex flex-wrap justify-center gap-2">
+        {phase === "recording" && (
+          <button type="button" onClick={pause} className={buttonClass}>
+            Pause
           </button>
         )}
-        {phase === "recording" && (
-          <>
-            <button type="button" onClick={pause} className={buttonClass}>
-              Pause
-            </button>
-            <button type="button" onClick={stop} className={primaryClass}>
-              Stop
-            </button>
-          </>
-        )}
         {phase === "paused" && (
-          <>
-            <button type="button" onClick={resume} className={buttonClass}>
-              Resume
-            </button>
-            <button type="button" onClick={stop} className={primaryClass}>
-              Stop
-            </button>
-          </>
+          <button type="button" onClick={resume} className={buttonClass}>
+            Resume
+          </button>
         )}
         {(phase === "recorded" || phase === "sending") && (
           <>
@@ -233,7 +256,7 @@ export function Recorder({
               Record again
             </button>
             <button type="button" onClick={send} disabled={phase === "sending"} className={primaryClass}>
-              {phase === "sending" ? "Sending…" : "Send for transcription"}
+              {phase === "sending" ? "Sending…" : "Send it to us"}
             </button>
           </>
         )}

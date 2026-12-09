@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useCallback, useState } from "react";
 
 import { Recorder } from "@/components/Recorder";
+import { buttonClass, primaryClass } from "@/components/story-ui";
 import {
   answerQuestion,
   answerQuestionByVoice,
@@ -25,17 +26,13 @@ type Props = {
 // A spoken answer is short: at most two minutes.
 const VOICE_ANSWER_SECONDS = 2 * 60;
 
-const buttonClass =
-  "rounded-md border border-line px-4 py-2 font-medium disabled:opacity-50 ";
-const primaryClass =
-  "rounded-md btn btn-primary px-4 py-2 font-medium  disabled:opacity-50 ";
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     const body = error.body as { detail?: string; non_field_errors?: string[] } | null;
     if (body?.detail) return body.detail;
     if (body?.non_field_errors) return body.non_field_errors.join(" ");
-    return `Something went wrong. Please try again (error ${error.status}).`;
+    return "Something went wrong on our side. Please try again in a moment.";
   }
   return "Something went wrong. Please try again.";
 }
@@ -65,7 +62,10 @@ export function FollowUpQuestions({ project, hasTranscripts }: Props) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">A few questions</h2>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-2xl font-bold tracking-tight">A few questions</h2>
+        <p className="text-ink-2">So we don&apos;t miss anything important.</p>
+      </div>
       {questions.length === 0 ? (
         <AskForQuestions
           project={project}
@@ -106,11 +106,18 @@ function AskForQuestions({
   const [error, setError] = useState<string | null>(null);
 
   if (asked) {
-    return <p>You covered everything we needed. You can write your user stories now.</p>;
+    return (
+      <p className="card flex items-center gap-3 p-5">
+        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-ok-soft font-bold text-ok">
+          ✓
+        </span>
+        You covered everything we needed. Next, we&apos;ll write your plan.
+      </p>
+    );
   }
   if (!hasTranscripts) {
     return (
-      <p className="text-ink-2">
+      <p className="card p-5 text-ink-2">
         After your recording, our AI will check whether anything important is missing.
       </p>
     );
@@ -134,10 +141,10 @@ function AskForQuestions({
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="card flex flex-col items-start gap-4 p-6">
       <p className="text-ink-2">
-        When you&apos;ve finished explaining, our AI will check for missing details, such as who
-        will use it, payments or deadlines, and ask you about them one at a time.
+        Finished explaining? Our AI will check for missing details, such as who will use it,
+        payments or deadlines, and ask you about them one at a time.
       </p>
       {canAsk && (
         <button type="button" onClick={ask} disabled={asking} className={primaryClass}>
@@ -172,9 +179,19 @@ function QuestionList({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-ink-2">
-        {done} of {questions.length} answered
-      </p>
+      <div className="flex items-center gap-3">
+        <div className="flex gap-1.5" aria-hidden>
+          {questions.map((q) => (
+            <span
+              key={q.id}
+              className={`h-2 w-6 rounded-full ${q.status !== "open" ? "bg-brand" : q.id === current?.id ? "bg-brand/40" : "bg-line"}`}
+            />
+          ))}
+        </div>
+        <p className="text-sm text-ink-2">
+          {done} of {questions.length} answered
+        </p>
+      </div>
 
       {current && canAnswer ? (
         <CurrentQuestion
@@ -191,7 +208,12 @@ function QuestionList({
         />
       ) : (
         done === questions.length && (
-          <p>Thank you, that&apos;s everything. You can write your user stories now.</p>
+          <p className="card flex items-center gap-3 p-5">
+            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-ok-soft font-bold text-ok">
+              ✓
+            </span>
+            Thank you, that&apos;s everything. Next, we&apos;ll write your plan.
+          </p>
         )
       )}
 
@@ -204,14 +226,14 @@ function QuestionList({
             {questions
               .filter((q) => q.status !== "open")
               .map((q) => (
-                <li key={q.id} className="rounded-md bg-surface-2 p-3">
+                <li key={q.id} className="rounded-2xl bg-surface-2 p-4">
                   <p className="font-medium">{q.question}</p>
                   <p className="whitespace-pre-wrap">{q.status === "not_sure" ? "Not sure" : q.answer}</p>
                   {canAnswer && (
                     <button
                       type="button"
                       onClick={() => setChosenId(q.id)}
-                      className="mt-1 text-xs underline"
+                      className="mt-1 text-sm font-medium text-brand underline-offset-4 hover:underline"
                     >
                       Change
                     </button>
@@ -262,31 +284,54 @@ function CurrentQuestion({
   }
 
   return (
-    <div className="flex flex-col gap-3 card p-4">
-      <p className="text-xs uppercase tracking-wide text-ink-3">
-        Question {number} of {total} · {QUESTION_TOPICS[question.topic]}
-      </p>
-      <p className="text-lg font-medium">{question.question}</p>
+    <div className="card flex flex-col gap-5 p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-ink-3">
+          Question {number} of {total}
+        </p>
+        <span className="pill bg-brand-soft text-brand">{QUESTION_TOPICS[question.topic]}</span>
+      </div>
+      <p className="text-2xl font-semibold tracking-tight text-balance">{question.question}</p>
+
+      {/* Type or speak: a two-way switch */}
+      <div role="group" aria-label="How to answer" className="inline-flex w-fit rounded-full bg-surface-2 p-1 text-sm font-semibold">
+        {[
+          { voice: false, label: "Type it" },
+          { voice: true, label: "Say it" },
+        ].map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={byVoice === option.voice}
+            onClick={() => setByVoice(option.voice)}
+            className={`rounded-full px-4 py-1.5 transition ${byVoice === option.voice ? "bg-ink text-canvas" : "text-ink-2 hover:text-ink"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
 
       {byVoice ? (
         <Recorder
           maxSeconds={VOICE_ANSWER_SECONDS}
           title="Say your answer"
-          hint="Press Record and answer in your own words."
+          hint="Press the button and answer in your own words."
+          compact
           send={async (token, audio) => {
             onAnswered(await answerQuestionByVoice(token, projectId, question.id, audio));
           }}
         />
       ) : (
         <>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
             Your answer
             <textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
-              rows={3}
+              rows={4}
               maxLength={2000}
-              className="rounded-md border border-line p-2 text-base"
+              placeholder="Write as much or as little as you like…"
+              className="field font-normal"
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -296,22 +341,14 @@ function CurrentQuestion({
               disabled={saving || !text.trim()}
               className={primaryClass}
             >
-              {saving ? "Saving…" : "Save answer"}
+              {saving ? "Saving…" : "Save and continue →"}
             </button>
             <button type="button" onClick={() => save(null)} disabled={saving} className={buttonClass}>
-              Not sure
+              I&apos;m not sure
             </button>
           </div>
         </>
       )}
-
-      <button
-        type="button"
-        onClick={() => setByVoice((current) => !current)}
-        className="self-start text-sm underline"
-      >
-        {byVoice ? "Type my answer instead" : "Answer by voice instead"}
-      </button>
 
       {error && (
         <p role="alert" className="text-sm text-danger">
