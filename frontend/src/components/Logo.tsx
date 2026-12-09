@@ -1,16 +1,11 @@
-/** The mark: a speech bubble holding a sound wave. Your words, turned into a plan. */
-export function Logo({ className = "" }: { className?: string }) {
+import Image from "next/image";
+
+/** The robot mark and our name. `withName={false}` shows the mark alone. */
+export function Logo({ className = "", withName = true }: { className?: string; withName?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 text-lg font-bold tracking-tight ${className}`}>
-      <svg viewBox="0 0 32 32" aria-hidden className="h-9 w-9 shrink-0">
-        <rect width="32" height="32" rx="10" fill="#ffffff" />
-        <path
-          d="M9 10.5h14a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-6.5L12 25v-3.5H9A2.5 2.5 0 0 1 6.5 19v-6A2.5 2.5 0 0 1 9 10.5Z"
-          fill="#c2300f"
-        />
-        <path d="M11 16h1.2M13.6 14v4M16 13v6M18.4 14.5v3M20.8 16h0.2" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-      <span className="whitespace-nowrap">AI Human Hub</span>
+      <Image src="/brand/mark.png" alt="" width={44} height={44} priority className="h-11 w-11 shrink-0 drop-shadow-md" />
+      {withName && <span className="whitespace-nowrap">AI Human Hub</span>}
     </span>
   );
 }
