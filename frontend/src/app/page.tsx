@@ -1,4 +1,5 @@
 import { Show } from "@clerk/nextjs";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -74,13 +75,21 @@ export default function Home() {
           </Suspense>
         </div>
 
-        {/* A frosted card: a peek at a finished plan */}
-        <div aria-hidden className="relative mx-auto w-full max-w-md">
+        {/* A frosted card: a peek at a finished plan, with our robot waving from its corner */}
+        <div aria-hidden className="relative mx-auto mt-10 w-full max-w-md lg:mt-0">
+          <Image
+            src="/brand/mark.png"
+            alt=""
+            width={128}
+            height={128}
+            priority
+            className="absolute -top-16 -left-4 z-10 h-28 w-28 -rotate-6 drop-shadow-2xl sm:-left-10 sm:h-32 sm:w-32"
+          />
           <div className="absolute inset-x-6 -top-4 h-full rounded-[1.75rem] bg-white/10" />
           <div className="absolute inset-x-3 -top-2 h-full rounded-[1.75rem] bg-white/15" />
           <div className="relative flex flex-col gap-5 rounded-[1.75rem] border border-white/30 bg-white/20 p-6 text-white shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between text-sm text-white/90">
-              <span>Bakery website</span>
+              <span className="pl-16 sm:pl-20">Bakery website</span>
               <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">↗ Being built</span>
             </div>
             <p className="figure text-5xl">
