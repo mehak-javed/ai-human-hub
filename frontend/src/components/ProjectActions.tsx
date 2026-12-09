@@ -16,7 +16,7 @@ export function ProjectActions({ project }: { project: Project }) {
 
   return (
     <section className="flex flex-col gap-3 border-t border-line pt-6">
-      <h2 className="text-2xl font-bold tracking-tight">Download or delete</h2>
+      <h2 className="text-2xl font-bold tracking-tight">{approved ? "Download or delete" : "Delete this project"}</h2>
 
       {approved && (
         <div className="flex flex-col items-start gap-1">
@@ -36,7 +36,7 @@ export function ProjectActions({ project }: { project: Project }) {
             }
             className={buttonClass}
           >
-            {download.busy ? "Preparing…" : "Download requirements (Markdown)"}
+            {download.busy ? "Preparing…" : "Download your plan"}
           </button>
           <ErrorText error={download.error} />
         </div>

@@ -54,7 +54,10 @@ def transcribe_with_workers_ai(audio: bytes, content_type: str) -> Transcription
     response = httpx.post(
         url,
         headers={"Authorization": f"Bearer {settings.CLOUDFLARE_AI_TOKEN}"},
-        json={"audio": base64.b64encode(audio).decode("ascii")},
+        json={
+            "audio": base64.b64encode(audio).decode("ascii"),
+            **({"language": settings.TRANSCRIPTION_LANGUAGE} if settings.TRANSCRIPTION_LANGUAGE else {}),
+        },
         timeout=PROVIDER_TIMEOUT_SECONDS,
     )
     response.raise_for_status()
@@ -74,7 +77,12 @@ def transcribe_with_groq(audio: bytes, content_type: str) -> Transcription:
     response = httpx.post(
         "https://api.groq.com/openai/v1/audio/transcriptions",
         headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-        data={"model": WHISPER_MODEL, "response_format": "verbose_json", "temperature": "0"},
+        data={
+            "model": WHISPER_MODEL,
+            "response_format": "verbose_json",
+            "temperature": "0",
+            **({"language": settings.TRANSCRIPTION_LANGUAGE} if settings.TRANSCRIPTION_LANGUAGE else {}),
+        },
         files={"file": (filename, audio, content_type)},
         timeout=PROVIDER_TIMEOUT_SECONDS,
     )

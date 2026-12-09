@@ -280,3 +280,14 @@ def test_a_recent_backup_needs_no_warning_and_an_old_one_does(admin, settings):
     BackupRecord.objects.filter(pk=backup.pk).update(created_at=timezone.now() - timedelta(days=9))
     old = get_dashboard(admin).json()["backups"]
     assert old["warning"] == "The newest database backup is 9 days old."
+
+
+@pytest.mark.django_db
+def test_clients_with_the_same_name_are_told_apart(admin):
+    for n, email in enumerate(["sam@one.example", "sam@two.example"]):
+        owner = User.objects.create(username=f"sam{n}", clerk_id=f"user_sam{n}", first_name="Sam", last_name="Lee", email=email)
+        make_project(owner)
+
+    names = sorted(c["client"] for c in get_dashboard(admin).json()["projects_by_client"])
+
+    assert names == ["Sam Lee (sam@one.example)", "Sam Lee (sam@two.example)"]

@@ -69,12 +69,17 @@ def projects_by_client() -> list[dict]:
         .annotate(total=Count("id"), **{s: Count("id", filter=Q(status=s)) for s in statuses})
         .order_by("-total", "owner_id")[:TOP_CLIENTS]
     )
+    rows = list(rows)
+    names = [f"{row['owner__first_name']} {row['owner__last_name']}".strip() for row in rows]
     clients = []
-    for row in rows:
-        name = f"{row['owner__first_name']} {row['owner__last_name']}".strip()
+    for row, name in zip(rows, names, strict=True):
+        label = name or row["owner__email"] or row["owner__username"]
+        # Two clients with the same name: add the email, so they can be told apart.
+        if name and names.count(name) > 1 and row["owner__email"]:
+            label = f"{name} ({row['owner__email']})"
         clients.append(
             {
-                "client": name or row["owner__email"] or row["owner__username"],
+                "client": label,
                 "total": row["total"],
                 "by_status": {s: row[s] for s in statuses},
             }

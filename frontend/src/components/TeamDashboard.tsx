@@ -129,7 +129,7 @@ export function TeamDashboard() {
           data={ai_usage.days.map((d) => ({
             label: dayFormat.format(new Date(d.day)),
             value: d.workers_ai_neurons,
-            tooltip: `${dayFormat.format(new Date(d.day))}: ${formatNumber(d.workers_ai_neurons)} neurons, ${d.groq_calls} Groq calls`,
+            tooltip: `${dayFormat.format(new Date(d.day))}: ${formatNumber(d.workers_ai_neurons)} neurons, ${d.groq_calls} Groq ${d.groq_calls === 1 ? "call" : "calls"}`,
           }))}
           references={
             // Only draw the limit lines once usage is close enough to matter,
@@ -150,7 +150,7 @@ export function TeamDashboard() {
             <ul>
               {ai_usage.groq_today.map((g) => (
                 <li key={g.feature}>
-                  {FEATURES[g.feature] ?? g.feature}: {g.calls} calls
+                  {FEATURES[g.feature] ?? g.feature}: {g.calls} {g.calls === 1 ? "call" : "calls"}
                   {g.request_limit !== null &&
                     g.requests_remaining !== null &&
                     `, ${formatNumber(g.requests_remaining)} of ${formatNumber(g.request_limit)} requests left`}

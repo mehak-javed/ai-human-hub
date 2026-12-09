@@ -167,6 +167,11 @@ GITHUB_APP_SLUG = os.environ.get("GITHUB_APP_SLUG", "").strip()
 # Signs the App's webhook deliveries (G4). Set the same value in the App's settings.
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
 
+# The language clients speak. Without it, speech-to-text guesses per recording
+# and can mistake a short or quiet clip for another language (seen live:
+# a few English words came back in Russian). An ISO 639-1 code, or "" to guess.
+TRANSCRIPTION_LANGUAGE = os.environ.get("TRANSCRIPTION_LANGUAGE", "en").strip()
+
 # P5: the team dashboard warns when the newest backup is older than this.
 BACKUP_MAX_AGE_DAYS = 8
 

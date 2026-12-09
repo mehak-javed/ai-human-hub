@@ -21,6 +21,8 @@ type Props = {
 
 // Opus in WebM (Chrome, Firefox, Edge) or AAC in MP4 (Safari, iPhone).
 const MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+// Shorter clips are mostly silence, and speech-to-text then guesses badly.
+const MIN_SECONDS = 3;
 // Plenty for speech, and keeps a 10-minute recording around 2.5 MB.
 const AUDIO_BITS_PER_SECOND = 32_000;
 
@@ -46,9 +48,7 @@ function errorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 429) {
     return "You've sent a lot of recordings. Please wait a while and try again.";
   }
-  // Include the status code, so a screenshot of the error is enough to debug it.
-  const code = error instanceof ApiError ? ` (error ${error.status})` : "";
-  return `Something went wrong sending your recording. Please try again${code}.`;
+  return "Something went wrong on our side. Please try again in a moment.";
 }
 
 export function Recorder({
@@ -106,8 +106,14 @@ export function Recorder({
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      setError("We couldn't use your microphone. Please allow microphone access and try again.");
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      setError(
+        name === "NotFoundError"
+          ? "We couldn't find a microphone. Please plug one in, or use a phone or laptop with a built-in microphone."
+          : "Your browser blocked the microphone. Click the lock icon next to the web address, set Microphone to " +
+              "Allow, then press the button again.",
+      );
       return;
     }
 
@@ -250,12 +256,15 @@ export function Recorder({
             Resume
           </button>
         )}
+        {phase === "recorded" && seconds < MIN_SECONDS && (
+          <p className="w-full text-sm text-warn">That was very short. Please record a little more, so we hear enough to understand.</p>
+        )}
         {(phase === "recorded" || phase === "sending") && (
           <>
             <button type="button" onClick={discard} disabled={phase === "sending"} className={buttonClass}>
               Record again
             </button>
-            <button type="button" onClick={send} disabled={phase === "sending"} className={primaryClass}>
+            <button type="button" onClick={send} disabled={phase === "sending" || seconds < MIN_SECONDS} className={primaryClass}>
               {phase === "sending" ? "Sending…" : "Send it to us"}
             </button>
           </>

@@ -56,19 +56,34 @@ export function Transcripts({ project, onProjectChange }: Props) {
         )
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-2xl font-bold tracking-tight">What you&apos;ve told us</h2>
-        {transcripts.length === 0 ? (
-          <p className="text-ink-2">
-            Nothing yet. Your words will appear here as text after each recording.
-          </p>
-        ) : (
+      {transcripts.length === 0 ? (
+        // A new project: say what happens next, instead of showing empty sections.
+        <section aria-labelledby="next-heading" className="card flex flex-col gap-4 p-6">
+          <h2 id="next-heading" className="text-xl font-bold tracking-tight">
+            What happens next
+          </h2>
+          <ol className="flex flex-col gap-3 text-ink-2">
+            {[
+              "Record your idea. You can do it in a few short recordings, and we'll show your words as text.",
+              "Answer a few quick questions, so nothing important is missed.",
+              "Check the plan we write for you, change anything, then approve it.",
+            ].map((step, index) => (
+              <li key={step} className="flex gap-3">
+                <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm text-ink-3">You can stop at any time and carry on later. Everything is saved as you go.</p>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">What you&apos;ve told us</h2>
           <ol className="flex flex-col gap-3">
             {transcripts.map((transcript) => (
-              <li
-                key={transcript.id}
-                className="card p-4"
-              >
+              <li key={transcript.id} className="card p-5">
                 <p className="whitespace-pre-wrap">{transcript.text}</p>
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer text-ink-2">
@@ -88,18 +103,17 @@ export function Transcripts({ project, onProjectChange }: Props) {
               </li>
             ))}
           </ol>
-        )}
-      </section>
+        </section>
+      )}
 
-      <FollowUpQuestions project={project} hasTranscripts={transcripts.length > 0} />
-
-      <Stories
-        project={project}
-        hasTranscripts={transcripts.length > 0}
-        onProjectChange={onProjectChange}
-      />
-
-      <DataModel project={project} />
+      {/* Later steps appear once there's something to work with. */}
+      {(transcripts.length > 0 || project.status !== "interviewing") && (
+        <>
+          <FollowUpQuestions project={project} hasTranscripts={transcripts.length > 0} />
+          <Stories project={project} hasTranscripts={transcripts.length > 0} onProjectChange={onProjectChange} />
+          <DataModel project={project} />
+        </>
+      )}
     </div>
   );
 }
