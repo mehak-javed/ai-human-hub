@@ -57,7 +57,7 @@ export function Transcripts({ project, onProjectChange }: Props) {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">What you&apos;ve told us</h2>
+        <h2 className="text-2xl font-bold tracking-tight">What you&apos;ve told us</h2>
         {transcripts.length === 0 ? (
           <p className="text-ink-2">
             Nothing yet. Your words will appear here as text after each recording.

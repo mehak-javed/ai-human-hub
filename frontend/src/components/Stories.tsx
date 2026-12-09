@@ -44,10 +44,10 @@ export function Stories({ project, hasTranscripts, onProjectChange }: Props) {
   const [changed, setChanged] = useState<UserStory[] | null>(null);
 
   if (state.kind === "loading") {
-    return <p role="status">Loading your user stories…</p>;
+    return <p role="status">Loading your plan…</p>;
   }
   if (state.kind === "error") {
-    return <p role="status">Could not load your user stories.</p>;
+    return <p role="status">We couldn&apos;t load your plan just now. Please refresh the page.</p>;
   }
 
   const stories = changed ?? state.data;
@@ -55,7 +55,10 @@ export function Stories({ project, hasTranscripts, onProjectChange }: Props) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Your user stories</h2>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-2xl font-bold tracking-tight">Your plan</h2>
+        <p className="text-ink-2">Each card is one feature, in plain words, with how we&apos;ll know it works.</p>
+      </div>
 
       {project.status === "interviewing" && (
         <WriteStories
@@ -76,7 +79,7 @@ export function Stories({ project, hasTranscripts, onProjectChange }: Props) {
       )}
       {project.status === "awaiting_admin" && (
         <p className="text-sm text-ink-2">
-          You approved these stories. Our team is reviewing them now.
+          You approved your plan. Our team is reviewing it now.
         </p>
       )}
       {project.status === "sent_to_github" && (
@@ -144,7 +147,7 @@ function WriteStories({
   if (!hasTranscripts) {
     return (
       <p className="text-ink-2">
-        Record your explanation first. Then our AI can turn it into user stories.
+        Record your explanation first. Then our AI can turn it into a plan.
       </p>
     );
   }
@@ -153,7 +156,7 @@ function WriteStories({
     <div className="flex flex-col items-start gap-3">
       <p className="text-ink-2">
         When you&apos;ve finished explaining and answered our questions, our AI will turn your words
-        into user stories. You can then review and change them, but not record any more.
+        into a plan. You can then check and change it, but not record any more.
       </p>
       <button
         type="button"
@@ -161,11 +164,11 @@ function WriteStories({
         onClick={() => run(async (token) => onWritten(await writeStories(token, project.id)))}
         className={primaryClass}
       >
-        {busy ? "Writing…" : "Finish and write my user stories"}
+        {busy ? "Writing…" : "Finish and write my plan"}
       </button>
       {busy && (
         <p role="status" className="text-sm text-ink-2">
-          Our AI is reading what you said and writing your stories. This can take up to a minute.
+          Our AI is reading what you said and writing your plan. This can take up to a minute.
         </p>
       )}
       <ErrorText error={error} />
@@ -191,7 +194,7 @@ function StoryCard({
 
   if (editing) {
     return (
-      <li className="card p-4">
+      <li className="card p-6">
         <StoryForm
           initial={story}
           submitLabel="Save changes"
@@ -210,7 +213,7 @@ function StoryCard({
   }
 
   return (
-    <li className="card p-4">
+    <li className="card p-6">
       <StoryText story={story} />
       {(story.origin === "client" || story.client_edited) && (
         <p className="mt-2 text-xs text-ink-3">
@@ -249,17 +252,17 @@ function AddStory({ projectId, onAdded }: { projectId: number; onAdded: (story: 
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={`${buttonClass} self-start`}>
-        Add a missing story
+        Add a missing feature
       </button>
     );
   }
 
   return (
     <div className="rounded-lg border border-dashed border-line-strong p-4">
-      <h3 className="mb-3 font-semibold">Add a missing story</h3>
+      <h3 className="mb-3 font-semibold">Add a missing feature</h3>
       <StoryForm
         initial={EMPTY_STORY}
-        submitLabel="Add story"
+        submitLabel="Add feature"
         onCancel={() => setOpen(false)}
         onSubmit={(input) =>
           run(async (token) => {
@@ -296,7 +299,7 @@ function ReviseStories({
       className="flex flex-col gap-2 card p-4 text-sm"
     >
       <label className="flex flex-col gap-1">
-        <span className="font-semibold">Ask our AI to change them</span>
+        <span className="font-semibold">Ask our AI to change it</span>
         Tell us what&apos;s wrong, for example &quot;Customers don&apos;t need accounts&quot;. Your
         own changes above are kept.
         <textarea
@@ -308,7 +311,7 @@ function ReviseStories({
         />
       </label>
       <button type="submit" disabled={busy || !note.trim()} className={`${buttonClass} self-start`}>
-        {busy ? "Rewriting…" : "Rewrite my stories"}
+        {busy ? "Rewriting…" : "Rewrite my plan"}
       </button>
       <ErrorText error={error} />
     </form>
@@ -332,7 +335,7 @@ function ApproveStories({
       {confirming ? (
         <>
           <p>
-            Approve these {storyCount} stories and your data summary? They&apos;ll be locked and sent
+            Approve your plan ({storyCount} features) and your data summary? They&apos;ll be locked and sent
             to our team, and you won&apos;t be able to change them.
           </p>
           <div className="flex gap-2">
@@ -356,7 +359,7 @@ function ApproveStories({
           onClick={() => setConfirming(true)}
           className={primaryClass}
         >
-          Approve my stories
+          Approve my plan
         </button>
       )}
       <ErrorText error={error} />
