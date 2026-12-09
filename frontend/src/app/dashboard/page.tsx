@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Greeting } from "@/components/Greeting";
 import { MyAccount } from "@/components/MyAccount";
+import { Notifications } from "@/components/Notifications";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectList } from "@/components/ProjectList";
 import { RequireSignIn } from "@/components/RequireSignIn";
@@ -21,6 +22,7 @@ export default function DashboardPage() {
               </Link>
             }
           />
+          <Notifications />
           <ProjectList />
           <section aria-labelledby="account-heading" className="flex flex-col gap-3">
             <h2 id="account-heading" className="text-2xl font-bold tracking-tight">

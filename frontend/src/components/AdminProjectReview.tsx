@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type FormEvent, useCallback, useState } from "react";
 
 import { DataModelView } from "@/components/DataModel";
-import { GitHubDelivery } from "@/components/GitHubDelivery";
+import { ApproveAndSend, GitHubDelivery } from "@/components/GitHubDelivery";
 import {
   buttonClass,
   FormButtons,
@@ -112,17 +112,19 @@ export function AdminProjectReview({ id }: { id: string }) {
         {!editable && (
           <p className="mt-2 rounded-2xl bg-white/90 p-3 text-sm text-[#17120f]">
             {project.status === "sent_to_github"
-              ? "These stories have been sent to GitHub, so they can no longer be changed."
+              ? `Approved and sent to ${project.github_repo}. The client has been notified, and the plan is locked.`
               : "The client hasn't approved these stories yet, so they can't be reviewed."}
           </p>
         )}
       </header>
 
+      <ApproveAndSend project={project} onChanged={changed} />
+
       <ClientWords project={project} />
 
-      <section className="flex flex-col gap-4">
+      <section id="stories" className="flex scroll-mt-6 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">Stories ({project.stories.length})</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Stories ({project.stories.length})</h2>
           {editable && (
             <button
               type="button"
@@ -181,7 +183,7 @@ export function AdminProjectReview({ id }: { id: string }) {
 
       {project.progress && <ProgressBar progress={project.progress} />}
 
-      <GitHubDelivery project={project} onChanged={changed} />
+      <GitHubDelivery project={project} />
 
       <ChangeLog changes={project.changes} />
     </div>
@@ -191,7 +193,7 @@ export function AdminProjectReview({ id }: { id: string }) {
 function ClientWords({ project }: { project: AdminProjectDetail }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">What the client told us</h2>
+      <h2 className="text-2xl font-bold tracking-tight">What the client told us</h2>
       <p className="text-xs text-ink-3">
         Personal details are hidden here too, the same way as for the AI.
       </p>
@@ -467,7 +469,7 @@ export function describeChange(change: StoryChange): string {
 function ChangeLog({ changes }: { changes: StoryChange[] }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">Change log</h2>
+      <h2 className="text-2xl font-bold tracking-tight">Change log</h2>
       {changes.length === 0 ? (
         <p className="text-sm text-ink-2">No changes yet.</p>
       ) : (

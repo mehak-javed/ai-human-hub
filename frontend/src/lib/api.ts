@@ -594,6 +594,28 @@ export function revokeInvitation(token: string, id: string): Promise<void> {
   return request(`/api/admin/invitations/${encodeURIComponent(id)}/revoke/`, { token, method: "POST" });
 }
 
+/** A message for the signed-in person, e.g. "Our team approved your plan". */
+export type Notification = {
+  id: number;
+  kind: "approved" | "built";
+  title: string;
+  body: string;
+  project_id: number;
+  created_at: string;
+  read: boolean;
+};
+
+export function getNotifications(
+  token: string,
+  signal?: AbortSignal,
+): Promise<{ unread: number; notifications: Notification[] }> {
+  return request("/api/notifications/", { token, signal });
+}
+
+export function markNotificationsRead(token: string): Promise<{ marked: number }> {
+  return request("/api/notifications/read/", { token, method: "POST" });
+}
+
 export function getDashboard(token: string, signal?: AbortSignal): Promise<Dashboard> {
   return request<Dashboard>("/api/admin/dashboard/", { token, signal });
 }
