@@ -60,7 +60,8 @@ def test_workers_ai_is_used_first(both_providers, fake_http):
     url, kwargs = fake_http.calls[0]
     assert url.endswith("/accounts/test-account/ai/run/@cf/openai/whisper-large-v3-turbo")
     assert kwargs["headers"]["Authorization"] == "Bearer test-cf-token"
-    assert kwargs["json"] == {"audio": base64.b64encode(AUDIO).decode("ascii")}
+    # English is expected, so a short clip isn't mistaken for another language.
+    assert kwargs["json"] == {"audio": base64.b64encode(AUDIO).decode("ascii"), "language": "en"}
     assert len(fake_http.calls) == 1
 
 
@@ -77,6 +78,7 @@ def test_falls_back_to_groq_when_workers_ai_fails(both_providers, fake_http, cap
     assert url == GROQ_URL
     assert kwargs["files"]["file"] == ("recording.webm", AUDIO, "audio/webm")
     assert kwargs["data"]["model"] == "whisper-large-v3-turbo"
+    assert kwargs["data"]["language"] == "en"
     # The switch is logged (AI6), without the transcript (privacy).
     assert "workers_ai failed: HTTP 429" in caplog.text
     assert "switched to backup provider groq" in caplog.text
@@ -142,3 +144,12 @@ def test_error_when_no_provider_is_configured(settings, fake_http):
     with pytest.raises(TranscriptionError):
         transcribe(AUDIO, "audio/webm")
     assert fake_http.calls == []
+
+def test_the_language_can_be_left_to_the_model(both_providers, fake_http, settings):
+    settings.TRANSCRIPTION_LANGUAGE = ""
+    fake_http.responses[WORKERS_URL_PART] = (200, {"result": {"text": "Ciao", "transcription_info": {"duration": 1.0}}})
+
+    transcription.transcribe(AUDIO, "audio/webm")
+
+    url, kwargs = fake_http.calls[0]
+    assert "language" not in kwargs["json"]

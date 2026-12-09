@@ -21,9 +21,17 @@ export function NewProjectForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitting(true);
     setErrors({});
     setFormError(null);
+    // Friendly checks first, so people aren't shown the server's wording.
+    const missing: FieldErrors = {};
+    if (!name.trim()) missing.name = ["Please give your project a name, for example \"Bakery website\"."];
+    if (!consent) missing.consent = ["Please tick the box to agree before we start."];
+    if (missing.name || missing.consent) {
+      setErrors(missing);
+      return;
+    }
+    setSubmitting(true);
 
     try {
       const token = await getToken();
@@ -31,13 +39,13 @@ export function NewProjectForm() {
         setFormError("Your session has expired. Please sign in again.");
         return;
       }
-      const project = await createProject(token, { name, project_type: projectType, consent });
+      const project = await createProject(token, { name: name.trim(), project_type: projectType, consent });
       router.push(`/projects/${project.id}`);
     } catch (error: unknown) {
       if (error instanceof ApiError && error.status === 400) {
         setErrors(error.body as FieldErrors);
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError("Something went wrong on our side. Please try again in a moment.");
       }
     } finally {
       setSubmitting(false);
@@ -93,7 +101,7 @@ export function NewProjectForm() {
         <ul className="list-disc pl-5 text-sm text-ink-2">
           <li>Your voice recording is turned into text and the audio is deleted straight away.</li>
           <li>Names, emails, phone numbers and addresses are hidden before any AI sees the text.</li>
-          <li>We keep the text and your approved user stories for up to 12 months.</li>
+          <li>We keep the text and your approved plan for up to 12 months.</li>
           <li>You can delete your project and all its data yourself, at any time.</li>
         </ul>
         <p className="text-sm">
@@ -126,7 +134,7 @@ export function NewProjectForm() {
 
       <button
         type="submit"
-        disabled={!consent || submitting}
+        disabled={submitting}
         className="btn btn-primary w-fit px-6"
       >
         {submitting ? "Creating…" : "Start project"}
