@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from .audit import Action, Actor, record
 from .delivery import SOURCE_LABEL
+from .notifications import features_built
 from .github import GitHub, GitHubError, make_http_client
 from .models import Project, UserStory
 
@@ -66,6 +67,8 @@ def apply_issue_event(payload: dict) -> int:
     updated = changing.update(github_issue_closed=closed)
     for project_id in project_ids:
         record(project_id, Action.PROGRESS_UPDATED, Actor.GITHUB, f"Issue #{number} {'closed' if closed else 'reopened'}")
+        if closed:
+            features_built(Project.objects.get(pk=project_id), 1)
     return updated
 
 
@@ -101,6 +104,7 @@ def refresh_if_stale(project: Project) -> None:
         reopened = stories.exclude(github_issue_number__in=closed).filter(github_issue_closed=True).update(
             github_issue_closed=False
         )
+    features_built(project, newly_closed)
     if newly_closed or reopened:
         record(
             project,

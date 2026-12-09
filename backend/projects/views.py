@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework import mixins, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -16,7 +16,7 @@ from .ai_queue import BUSY_MESSAGE, enqueue
 from .audit import Action, Actor, plural, provider_name, record
 from .delivery import requirements_markdown
 from .masking import mask_personal_data
-from .models import CONSENT_VERSION, AIJob, DataModel, DeletionRecord, FollowUpQuestion, Project, UserStory
+from .models import CONSENT_VERSION, AIJob, DataModel, DeletionRecord, FollowUpQuestion, Notification, Project, UserStory
 from .progress import refresh_if_stale
 from .retention import delete_project
 from .serializers import (
@@ -434,3 +434,36 @@ class ProjectViewSet(
             DataModel.objects.filter(project=project).update(confirmed_at=project.approved_at)
             record(project, Action.APPROVED, Actor.CLIENT, f"{plural(project.stories.count(), 'story')}", request.user)
         return Response(ProjectSerializer(project).data)
+
+
+# --- Notifications (shown on the client's dashboard) ------------------------------
+
+
+@api_view(["GET"])
+def notifications_view(request):
+    """The signed-in person's newest notifications, and how many are unread."""
+    mine = Notification.objects.filter(user=request.user).select_related("project")
+    return Response(
+        {
+            "unread": mine.filter(read_at=None).count(),
+            "notifications": [
+                {
+                    "id": n.id,
+                    "kind": n.kind,
+                    "title": n.title,
+                    "body": n.body,
+                    "project_id": n.project_id,
+                    "created_at": n.created_at,
+                    "read": n.read_at is not None,
+                }
+                for n in mine[:20]
+            ],
+        }
+    )
+
+
+@api_view(["POST"])
+def mark_notifications_read_view(request):
+    """Mark all of the signed-in person's notifications as read."""
+    count = Notification.objects.filter(user=request.user, read_at=None).update(read_at=timezone.now())
+    return Response({"marked": count})

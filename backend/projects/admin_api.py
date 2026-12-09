@@ -20,6 +20,7 @@ from accounts.permissions import IsAdminRole
 
 from . import github
 from .audit import Action, Actor, plural
+from .notifications import approved_and_sent
 from .audit import record as audit
 from .dashboard import dashboard
 from .delivery import send_to_github
@@ -418,6 +419,7 @@ class AdminProjectViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         if push.status == GitHubPush.Status.FAILED:
             audit(project, Action.SEND_FAILED, Actor.TEAM, push.error, request.user)
         else:
+            approved_and_sent(project, project.stories.count())
             audit(
                 project,
                 Action.SENT_TO_GITHUB,
