@@ -32,16 +32,21 @@ type Props = {
   /** Stories can only be written once the client has recorded something. */
   hasTranscripts: boolean;
   onProjectChange: (project: Project) => void;
+  onStoriesChange: () => void;
 };
 
-export function Stories({ project, hasTranscripts, onProjectChange }: Props) {
+export function Stories({ project, hasTranscripts, onProjectChange, onStoriesChange }: Props) {
   const load = useCallback(
     (token: string, signal: AbortSignal) => listStories(token, project.id, signal),
     [project.id],
   );
   const state = useApi(load);
   // Changes made in this visit replace the stories loaded with the page.
-  const [changed, setChanged] = useState<UserStory[] | null>(null);
+  const [changed, setChangedStories] = useState<UserStory[] | null>(null);
+  const setChanged = (stories: UserStory[]) => {
+    setChangedStories(stories);
+    onStoriesChange();
+  };
 
   if (state.kind === "loading") {
     return <p role="status">Loading your plan…</p>;

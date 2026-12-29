@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 
 import { DataModel } from "@/components/DataModel";
+import { Demo } from "@/components/Demo";
 import { FollowUpQuestions } from "@/components/FollowUpQuestions";
 import { Recorder } from "@/components/Recorder";
 import { Stories } from "@/components/Stories";
@@ -27,6 +28,8 @@ export function Transcripts({ project, onProjectChange }: Props) {
   );
   const state = useApi(load);
   const [added, setAdded] = useState<Transcript[]>([]);
+  // Bumped when a story changes, so the demo's list of features stays right.
+  const [planVersion, setPlanVersion] = useState(0);
 
   if (state.kind === "loading") {
     return <p role="status">Loading your recordings…</p>;
@@ -110,7 +113,13 @@ export function Transcripts({ project, onProjectChange }: Props) {
       {(transcripts.length > 0 || project.status !== "interviewing") && (
         <>
           <FollowUpQuestions project={project} hasTranscripts={transcripts.length > 0} />
-          <Stories project={project} hasTranscripts={transcripts.length > 0} onProjectChange={onProjectChange} />
+          <Demo project={project} planVersion={planVersion} />
+          <Stories
+            project={project}
+            hasTranscripts={transcripts.length > 0}
+            onProjectChange={onProjectChange}
+            onStoriesChange={() => setPlanVersion((v) => v + 1)}
+          />
           <DataModel project={project} />
         </>
       )}

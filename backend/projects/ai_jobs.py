@@ -12,8 +12,9 @@ from django.db import transaction
 
 from .audit import Action, Actor, plural, provider_name, record
 from .data_model import DataModelGenerationError, generate_data_model
+from .demo import DemoGenerationError, generate_demo, pick_theme
 from .masking import mask_personal_data
-from .models import DataModel, FollowUpQuestion, Project, UserStory
+from .models import DataModel, Demo, FollowUpQuestion, Project, UserStory
 from .questions import QuestionGenerationError, generate_questions
 from .stories import NOT_SURE, StoryGenerationError, generate_stories
 
@@ -135,5 +136,67 @@ def write_data_model(project: Project, masked_note: str = "") -> DataModel:
         Actor.AI,
         f"{provider_name(result.provider)} listed {plural(len(data['entities']), 'entity')}"
         + (", following the client's note" if rewriting else ""),
+    )
+    return saved
+
+
+def demo_for_ai(demo: Demo, story_ids: list[int]) -> dict:
+    """The current demo as the AI wrote it: story numbers instead of our ids."""
+    numbers = {story_id: number for number, story_id in enumerate(story_ids, start=1)}
+    return {
+        "screens": [
+            {
+                "name": screen["name"],
+                "summary": screen["summary"],
+                "stories": [numbers[i] for i in screen["story_ids"] if i in numbers],
+                "sections": screen["sections"],
+            }
+            for screen in demo.screens
+        ]
+    }
+
+
+def draw_demo(project: Project, masked_note: str = "") -> Demo:
+    """AI8: draw the demo, or redraw it following the masked note.
+
+    A redrawn demo keeps its theme. A new one gets a random theme the client
+    doesn't have on another project yet.
+    """
+    current = Demo.objects.filter(project=project).first()
+    redrawing = bool(masked_note and current)
+    stories = list(project.stories.all())
+    story_ids = [story.pk for story in stories]
+    data_model = DataModel.objects.filter(project=project).first()
+    try:
+        result = generate_demo(
+            project.get_project_type_display(),
+            [story_for_ai(story) for story in stories],
+            data_model=data_model.for_ai() if data_model else None,
+            current_demo=demo_for_ai(current, story_ids) if redrawing else None,
+            change_request=masked_note or None,
+        )
+    except DemoGenerationError as exc:
+        raise AIBusy from exc
+
+    screens = []
+    for screen in result.demo.model_dump()["screens"]:
+        numbers = dict.fromkeys(screen.pop("stories"))  # no repeats, same order
+        # A number the AI made up simply isn't linked.
+        screen["story_ids"] = [story_ids[n - 1] for n in numbers if 1 <= n <= len(story_ids)]
+        screens.append(screen)
+
+    if current:
+        theme = current.theme
+    else:
+        theme = pick_theme(list(Demo.objects.filter(project__owner=project.owner_id).values_list("theme", flat=True)))
+    saved, _ = Demo.objects.update_or_create(
+        project=project, defaults={"screens": screens, "theme": theme, "provider": result.provider}
+    )
+    record(
+        project,
+        Action.DEMO_REDRAWN if current else Action.DEMO_DRAWN,
+        Actor.AI,
+        f"{provider_name(result.provider)} drew {plural(len(screens), 'screen')}"
+        + (", following the client's note" if redrawing else ""),
     )
     return saved

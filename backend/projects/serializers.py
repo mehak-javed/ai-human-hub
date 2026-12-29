@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from .data_model import FIELD_TYPES, describe_relationship
-from .models import AIJob, DataModel, FollowUpQuestion, Project, Transcript, UserStory
+from .demo import THEMES
+from .models import AIJob, DataModel, Demo, FollowUpQuestion, Project, Transcript, UserStory
 from .progress import progress
 
 
@@ -146,3 +147,36 @@ class DataModelRequestSerializer(serializers.Serializer):
     """Optional: what the client wants changed in the summary (C6)."""
 
     note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class DemoSerializer(serializers.ModelSerializer):
+    """The clickable demo (AI8), with every current story and its screen."""
+
+    features = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Demo
+        fields = ["screens", "theme", "features", "updated_at"]
+        read_only_fields = fields
+
+    def get_features(self, demo) -> list[dict]:
+        """Each story and the first screen that shows it, or null if none does
+        (for example a story added after the demo was drawn)."""
+        first_screen: dict[int, int] = {}
+        for index, screen in enumerate(demo.screens):
+            for story_id in screen["story_ids"]:
+                first_screen.setdefault(story_id, index)
+        return [
+            {"story_id": story.pk, "goal": story.goal, "screen": first_screen.get(story.pk)}
+            for story in demo.project.stories.all()
+        ]
+
+
+class DemoRequestSerializer(serializers.Serializer):
+    """Optional: what the client wants changed in the demo."""
+
+    note = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class DemoThemeSerializer(serializers.Serializer):
+    theme = serializers.ChoiceField(choices=THEMES)

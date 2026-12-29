@@ -118,6 +118,22 @@ def test_two_invalid_answers_fall_back_to_groq(both_providers, fake_http, caplog
     assert "Secret" not in caplog.text
 
 
+def test_a_feature_can_ask_groq_first(both_providers, fake_http):
+    fake_http.replies[WORKERS].append(workers_reply(GOOD))
+
+    # Groq has no reply queued, so Workers AI is the backup.
+    assert ask_for_json(MESSAGES, "test_schema", SCHEMA, parse, first="groq") == ("parsed", "workers_ai")
+    assert fake_http.hosts() == [GROQ, WORKERS]
+
+
+def test_groq_breaking_the_schema_is_retried(both_providers, fake_http):
+    # Groq checks the schema itself and answers 400: a bad answer, not an outage.
+    fake_http.replies[GROQ] += [(400, {"error": {"code": "json_validate_failed"}}), groq_reply(GOOD)]
+
+    assert ask() == ("parsed", "groq")
+    assert fake_http.hosts() == [WORKERS, GROQ, GROQ]
+
+
 def test_provider_error_falls_back_without_retrying(both_providers, fake_http, caplog):
     fake_http.replies[WORKERS].append((429, {"errors": [{"message": "daily limit"}]}))
     fake_http.replies[GROQ].append(groq_reply(GOOD))

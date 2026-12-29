@@ -24,9 +24,9 @@ from .notifications import approved_and_sent
 from .audit import record as audit
 from .dashboard import dashboard
 from .delivery import send_to_github
-from .models import AuditEvent, DataModel, DeletionRecord, FollowUpQuestion, GitHubPush, Project, StoryChange, UserStory
+from .models import AuditEvent, DataModel, DeletionRecord, Demo, FollowUpQuestion, GitHubPush, Project, StoryChange, UserStory
 from .progress import progress, refresh_if_stale
-from .serializers import DataModelSerializer, StoryInputSerializer, UserStorySerializer
+from .serializers import DataModelSerializer, DemoSerializer, StoryInputSerializer, UserStorySerializer
 
 MAX_STORIES_IN_ONE_CHANGE = 10
 
@@ -96,6 +96,7 @@ class AdminProjectDetailSerializer(AdminProjectListSerializer):
     github = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     data_model = serializers.SerializerMethodField()
+    demo = serializers.SerializerMethodField()
 
     class Meta(AdminProjectListSerializer.Meta):
         fields = AdminProjectListSerializer.Meta.fields + [
@@ -107,7 +108,12 @@ class AdminProjectDetailSerializer(AdminProjectListSerializer):
             "github",
             "progress",
             "data_model",
+            "demo",
         ]
+
+    def get_demo(self, project) -> dict | None:
+        found = Demo.objects.filter(project=project).first()
+        return DemoSerializer(found).data if found else None
 
     def get_data_model(self, project) -> dict | None:
         found = DataModel.objects.filter(project=project).first()

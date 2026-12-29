@@ -29,6 +29,7 @@ const FEATURES: Record<string, string> = {
   follow_up_questions: "Follow-up questions",
   user_stories: "User stories",
   data_model: "Data model",
+  demo: "Demo",
 };
 
 function percent(share: number | null): string {

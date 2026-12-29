@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type FormEvent, useCallback, useState } from "react";
 
 import { DataModelView } from "@/components/DataModel";
+import { DemoView } from "@/components/DemoView";
 import { ApproveAndSend, GitHubDelivery } from "@/components/GitHubDelivery";
 import {
   buttonClass,
@@ -166,6 +167,18 @@ export function AdminProjectReview({ id }: { id: string }) {
           ))}
         </ol>
       </section>
+
+      {project.demo && (
+        <section aria-labelledby="demo-heading" className="flex flex-col gap-3">
+          <h2 id="demo-heading" className="text-2xl font-bold tracking-tight">
+            The demo the client saw
+          </h2>
+          <p className="text-sm text-ink-2">
+            Drawn by AI with made-up examples, so the client could picture the plan. The stories are what they approved.
+          </p>
+          <DemoView demo={project.demo} name={project.name} startOn={project.project_type === "app" ? "phone" : "computer"} />
+        </section>
+      )}
 
       {project.data_model && (
         <section aria-labelledby="team-data-heading" className="flex flex-col gap-3">
