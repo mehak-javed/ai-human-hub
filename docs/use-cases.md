@@ -54,6 +54,7 @@ P = Privacy and data, N = Non-functional.
 | C9 | Approve or request changes | Client approves the summary or sends it back with a note | Approved summary is locked and sent to the admin |
 | C10 | Track progress | Client sees features done versus total, synced from GitHub issues | Progress bar matches closed issues on GitHub |
 | C11 | Delete my data | Client presses Delete project | Transcripts and stories are removed within 24 hours |
+| C12 | See a demo | Client presses Show me a demo | Clicking a feature opens the screen that shows it; they can change the look or ask for changes until they approve |
 
 ## AI use cases
 
@@ -66,6 +67,7 @@ P = Privacy and data, N = Non-functional.
 | AI5 | Extract the data model | AI lists entities, fields and relationships | Entities appear in the summary for the client to confirm |
 | AI6 | Switch provider on limits | If Workers AI hits its daily limit or errors, the request goes to Groq | Client sees no error; the switch is logged |
 | AI7 | Record AI quality | Each story is marked accepted, edited or rejected by client and admin | Dashboard shows the share of AI stories accepted unchanged |
+| AI8 | Draw a demo | AI turns the stories into screens made of fixed blocks, with invented examples; the look is random | Every screen lists the stories it shows; the AI never writes code |
 
 ## Admin use cases
 

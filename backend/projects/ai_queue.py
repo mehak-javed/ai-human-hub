@@ -52,6 +52,8 @@ def still_needed(job: AIJob) -> bool:
         return project.status == Project.Status.INTERVIEWING and not project.questions.exists()
     if job.kind == AIJob.Kind.STORIES:
         return project.status == Project.Status.INTERVIEWING
+    if job.kind == AIJob.Kind.DEMO and not project.stories.exists():
+        return False
     return project.status == Project.Status.AWAITING_CLIENT
 
 
@@ -61,6 +63,8 @@ def run(job: AIJob) -> None:
         ai_jobs.ask_questions(project)
     elif job.kind in (AIJob.Kind.STORIES, AIJob.Kind.REVISE_STORIES):
         ai_jobs.write_stories(project, job.masked_note)
+    elif job.kind == AIJob.Kind.DEMO:
+        ai_jobs.draw_demo(project, job.masked_note)
     else:
         ai_jobs.write_data_model(project, job.masked_note)
 

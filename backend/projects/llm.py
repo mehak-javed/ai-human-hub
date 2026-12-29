@@ -98,6 +98,10 @@ def ask_groq(messages: Messages, schema_name: str, json_schema: dict) -> object:
         },
         timeout=PROVIDER_TIMEOUT_SECONDS,
     )
+    if response.status_code == 400 and "json_validate_failed" in response.text:
+        # Groq checks the schema itself: this is a bad answer, not an outage,
+        # so it gets the usual retry.
+        raise InvalidAnswer("does not match the schema")
     response.raise_for_status()
     record_ai_call("groq", schema_name, headers=response.headers)
     return response.json()["choices"][0]["message"]["content"]
@@ -129,12 +133,15 @@ def ask_for_json(
     schema_name: str,
     json_schema: dict,
     parse: Callable[[object], T],
+    first: str = "workers_ai",
 ) -> tuple[T, str]:
     """Return `parse(answer)` and the name of the provider that gave it.
 
+    `first` is the provider to try first; the other one is the backup.
+
     `parse` must raise InvalidAnswer for an answer it can't accept.
     """
-    providers = configured_providers()
+    providers = sorted(configured_providers(), key=lambda provider: provider[0] != first)
     if not providers:
         raise LLMError("No AI provider is configured.")
 

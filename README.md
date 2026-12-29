@@ -116,6 +116,7 @@ Each significant decision is written up as an Architecture Decision Record:
 | [0012](docs/adr/0012-ai-busy-queue.md) | Save AI requests when every provider is busy; finish them on a schedule |
 | [0013](docs/adr/0013-invite-only-clients.md) | Clients join by invitation only, through Clerk |
 | [0014](docs/adr/0014-encrypted-weekly-backups.md) | Weekly backups, locked with the owner's key, kept by GitHub Actions |
+| [0015](docs/adr/0015-clickable-demo.md) | Clickable demo: the AI picks blocks, our components draw them in a random theme |
 
 ## Running it locally
 
@@ -178,6 +179,7 @@ Sending to GitHub needs a GitHub App: see [docs/github-app-setup.md](docs/github
 - [x] Invite-only: the team invites clients by email from the app (Clerk invitations, Restricted sign-up)
 - [x] Launch checks: sign-in, pause and resume, transcription speed, phone layout, free-tier budget ([results](docs/launch-checks.md))
 - [x] Weekly database backups: encrypted with the owner's key, kept 90 days, age shown on the dashboard ([how to restore](docs/backups.md))
+- [x] Clickable demo: the client sees their stories as screens, in a random look, before approving
 
 See [docs/use-cases.md](docs/use-cases.md) for the full specification.
 

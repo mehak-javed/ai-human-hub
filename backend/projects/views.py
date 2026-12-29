@@ -16,7 +16,7 @@ from .ai_queue import BUSY_MESSAGE, enqueue
 from .audit import Action, Actor, plural, provider_name, record
 from .delivery import requirements_markdown
 from .masking import mask_personal_data
-from .models import CONSENT_VERSION, AIJob, DataModel, DeletionRecord, FollowUpQuestion, Notification, Project, UserStory
+from .models import CONSENT_VERSION, AIJob, DataModel, DeletionRecord, Demo, FollowUpQuestion, Notification, Project, UserStory
 from .progress import refresh_if_stale
 from .retention import delete_project
 from .serializers import (
@@ -24,6 +24,9 @@ from .serializers import (
     ChangeRequestSerializer,
     DataModelRequestSerializer,
     DataModelSerializer,
+    DemoRequestSerializer,
+    DemoSerializer,
+    DemoThemeSerializer,
     FollowUpQuestionSerializer,
     ProjectSerializer,
     StoryInputSerializer,
@@ -42,6 +45,7 @@ THROTTLED_ACTIONS = {
     "stories": "stories",
     "revise_stories": "stories",
     "data_model": "stories",
+    "demo": "demo",
 }
 
 
@@ -413,6 +417,42 @@ class ProjectViewSet(
         except ai_jobs.AIBusy:
             return queued(project, AIJob.Kind.DATA_MODEL, masked_note)
         return Response({"data_model": DataModelSerializer(saved).data}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["get", "post", "patch"])
+    def demo(self, request, pk=None):
+        """GET: the clickable demo, or null. POST: have the AI draw it, or
+        redraw it following the client's note. PATCH: try another look (no AI).
+        Changes only in review (AI8, C12)."""
+        project = self.get_object()
+        current = Demo.objects.filter(project=project).first()
+        if request.method == "GET":
+            return Response({"demo": DemoSerializer(current).data if current else None})
+        if project.status != Project.Status.AWAITING_CLIENT:
+            return not_in_review()
+
+        if request.method == "PATCH":
+            serializer = DemoThemeSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            if current is None:
+                return Response({"detail": "There is no demo yet."}, status=status.HTTP_404_NOT_FOUND)
+            current.theme = serializer.validated_data["theme"]
+            current.save(update_fields=["theme", "updated_at"])
+            return Response({"demo": DemoSerializer(current).data})
+
+        serializer = DemoRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not project.stories.exists():
+            return Response(
+                {"detail": "Add at least one feature to your plan first."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        note = serializer.validated_data.get("note", "").strip()
+        masked_note = mask_personal_data(note) if note else ""
+        try:
+            saved = ai_jobs.draw_demo(project, masked_note)
+        except ai_jobs.AIBusy:
+            return queued(project, AIJob.Kind.DEMO, masked_note)
+        return Response({"demo": DemoSerializer(saved).data}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):

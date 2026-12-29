@@ -52,8 +52,8 @@ export default function PrivacyPage() {
       <Section title="Who else handles it">
         <ul className="list-disc pl-5">
           <li>
-            <strong>AI services</strong> (Cloudflare Workers AI, with Groq as a backup) turn speech
-            into text and draft questions and stories. Apart from the recording needed for
+            <strong>AI services</strong> (Cloudflare Workers AI and Groq) turn speech into text, draft
+            questions and stories, and draw your demo. Apart from the recording needed for
             transcription, they only ever receive the <em>masked</em> text.
           </li>
           <li>

@@ -161,6 +161,26 @@ class DataModel(models.Model):
         return {"entities": self.entities, "relationships": self.relationships}
 
 
+class Demo(models.Model):
+    """A clickable sketch of the client's app, drawn from their stories (AI8, C12).
+
+    Only a preview with invented examples: the stories stay the agreement.
+    """
+
+    project = models.OneToOneField(Project, on_delete=models.CASCADE, related_name="demo")
+    # [{"name", "summary", "story_ids", "sections": [{"kind", "title", "text",
+    #   "items": [{"title", "detail", "tag"}], "button", "goes_to"}]}]
+    screens = models.JSONField(default=list)
+    # The look, picked at random from demo.THEMES; the client can try others.
+    theme = models.CharField(max_length=20)
+    provider = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"Demo for {self.project}"
+
+
 class StoryChange(models.Model):
     """One change our team made to a client-approved story (A4).
 
@@ -338,6 +358,8 @@ class AuditEvent(models.Model):
         STORY_REMOVED = "story_removed", "Story removed"
         DATA_MODEL_WRITTEN = "data_model_written", "Data summary written"
         DATA_MODEL_REWRITTEN = "data_model_rewritten", "Data summary rewritten"
+        DEMO_DRAWN = "demo_drawn", "Demo drawn"
+        DEMO_REDRAWN = "demo_redrawn", "Demo redrawn"
         APPROVED = "approved", "Approved by the client"
         TEAM_EDIT = "team_edit", "Story edited by the team"
         TEAM_REJECT = "team_reject", "Story rejected by the team"
@@ -381,6 +403,7 @@ class AIJob(models.Model):
         STORIES = "stories", "Writing your stories"
         REVISE_STORIES = "revise_stories", "Rewriting your stories"
         DATA_MODEL = "data_model", "Summarising your data"
+        DEMO = "demo", "Drawing your demo"
 
     class Status(models.TextChoices):
         QUEUED = "queued", "Waiting"

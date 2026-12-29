@@ -362,6 +362,42 @@ export function writeDataModel(
   });
 }
 
+/** AI8: one block on a demo screen. Fields a kind doesn't use are empty. */
+export type DemoSection = {
+  kind: "banner" | "cards" | "list" | "form" | "numbers" | "choices" | "text";
+  title: string;
+  text: string;
+  items: { title: string; detail: string; tag: string }[];
+  button: string;
+  /** The name of the screen the button opens, or "". */
+  goes_to: string;
+};
+
+export type DemoScreen = { name: string; summary: string; story_ids: number[]; sections: DemoSection[] };
+
+/** AI8: a clickable sketch of the client's app, with invented examples. */
+export type Demo = {
+  screens: DemoScreen[];
+  theme: string;
+  /** Every feature in the plan, and the first screen that shows it (null: not drawn yet). */
+  features: { story_id: number; goal: string; screen: number | null }[];
+  updated_at: string;
+};
+
+export function getDemo(token: string, projectId: number, signal?: AbortSignal): Promise<{ demo: Demo | null }> {
+  return request(`/api/projects/${projectId}/demo/`, { token, signal });
+}
+
+/** Have the AI draw the demo, or change it following `note`. */
+export function drawDemo(token: string, projectId: number, note = ""): Promise<{ demo: Demo }> {
+  return request(`/api/projects/${projectId}/demo/`, { token, method: "POST", body: JSON.stringify({ note }) });
+}
+
+/** Give the demo another look. Doesn't use the AI. */
+export function setDemoTheme(token: string, projectId: number, theme: string): Promise<{ demo: Demo }> {
+  return request(`/api/projects/${projectId}/demo/`, { token, method: "PATCH", body: JSON.stringify({ theme }) });
+}
+
 export function approveStories(token: string, projectId: number): Promise<Project> {
   return request<Project>(`/api/projects/${projectId}/approve/`, { token, method: "POST" });
 }
@@ -415,6 +451,7 @@ export type AdminProjectDetail = AdminProject & {
   github: { configured: boolean; install_url: string };
   progress: Progress | null;
   data_model: DataModel | null;
+  demo: Demo | null;
 };
 
 export function listAdminProjects(
