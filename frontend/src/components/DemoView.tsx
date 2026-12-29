@@ -16,12 +16,17 @@ type Device = "computer" | "phone";
  */
 export function DemoView({ demo, name, startOn }: { demo: Demo; name: string; startOn: Device }) {
   const [current, setCurrent] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const [device, setDevice] = useState<Device>(startOn);
   const frame = useRef<HTMLDivElement>(null);
   const theme = THEMES[demo.theme] ?? DEFAULT_THEME;
   // A redrawn demo can have fewer screens than the one we were looking at.
   const index = Math.min(current, demo.screens.length - 1);
   const screen = demo.screens[index];
+  // One screen can show several features, but only one is highlighted: the one
+  // just picked, or the screen's first when it was opened from the demo's menu.
+  const onScreen = demo.features.filter((f) => f.screen !== null && screen.story_ids.includes(f.story_id));
+  const highlighted = (onScreen.find((f) => f.story_id === picked) ?? onScreen[0])?.story_id;
   const missing = demo.features.filter((f) => f.screen === null);
 
   const showFeature = (screenIndex: number) => {
@@ -44,13 +49,16 @@ export function DemoView({ demo, name, startOn }: { demo: Demo; name: string; st
           {demo.features
             .filter((feature) => feature.screen !== null)
             .map((feature) => {
-              const shown = screen.story_ids.includes(feature.story_id);
+              const shown = feature.story_id === highlighted;
               return (
                 <li key={feature.story_id}>
                   <button
                     type="button"
                     aria-pressed={shown}
-                    onClick={() => showFeature(feature.screen ?? 0)}
+                    onClick={() => {
+                      setPicked(feature.story_id);
+                      showFeature(feature.screen ?? 0);
+                    }}
                     className={`w-full rounded-2xl border px-4 py-2.5 text-left text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                       shown
                         ? "border-brand bg-brand-soft font-medium text-ink"
@@ -58,6 +66,9 @@ export function DemoView({ demo, name, startOn }: { demo: Demo; name: string; st
                     }`}
                   >
                     {feature.goal.charAt(0).toUpperCase() + feature.goal.slice(1)}
+                    {!shown && onScreen.includes(feature) && (
+                      <span className="mt-0.5 block text-xs text-ink-3">Also on this screen</span>
+                    )}
                   </button>
                 </li>
               );
