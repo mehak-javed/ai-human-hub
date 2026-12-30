@@ -41,8 +41,8 @@ const clerkAppearance = {
     fontFamily: "var(--font-sans)",
   },
   elements: {
-    // Clerk's own outline is too faint to see on the dark card.
-    socialButtonsBlockButton: { border: "1px solid var(--line-strong)" },
+    // Clerk's outline is too faint on the dark card, and its own styles win without !important.
+    socialButtonsBlockButton: { border: "1px solid var(--line-strong) !important" },
     socialButtonsBlockButtonText: { color: "var(--ink)" },
   },
 };
