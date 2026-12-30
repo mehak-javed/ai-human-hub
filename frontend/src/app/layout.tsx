@@ -8,18 +8,42 @@ import { Logo } from "@/components/Logo";
 
 import "./globals.css";
 
+const title = "AI Human Hub";
+const description =
+  "Describe your project by voice. We turn it into a clear plan you approve before anything is built.";
+
+// The picture for shared links is opengraph-image.png, next to this file.
 export const metadata: Metadata = {
-  title: "AI Human Hub",
-  description: "Describe your project by voice. We turn it into a clear plan you approve before anything is built.",
+  metadataBase: new URL("https://hub.mehakjaved.uk"),
+  title,
+  description,
+  openGraph: { title, description, siteName: title, type: "website", url: "/" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-// Clerk's sign-in forms in our colours and shapes.
+// Clerk's sign-in forms in our colours and shapes. The colours are our own
+// tokens (globals.css), so the forms follow light and dark mode too.
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#c2410c",
-    colorText: "#17120f",
+    colorPrimary: "var(--brand)",
+    colorPrimaryForeground: "var(--on-brand)",
+    colorBackground: "var(--surface)",
+    colorForeground: "var(--ink)",
+    colorMuted: "var(--surface-2)",
+    colorMutedForeground: "var(--ink-2)",
+    colorInput: "var(--canvas)",
+    colorInputForeground: "var(--ink)",
+    colorNeutral: "var(--ink)",
+    colorDanger: "var(--danger)",
+    colorSuccess: "var(--ok)",
+    colorWarning: "var(--warn)",
     borderRadius: "1rem",
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "var(--font-sans)",
+  },
+  elements: {
+    // Clerk's outline is too faint on the dark card, and its own styles win without !important.
+    socialButtonsBlockButton: { border: "1px solid var(--line-strong) !important" },
+    socialButtonsBlockButtonText: { color: "var(--ink)" },
   },
 };
 
